@@ -1,0 +1,3 @@
+# Copy to .dev.vars for local development (never commit .dev.vars)
+ADMIN_KEY=change-me-local-admin-key
+# TURNSTILE_SECRET_KEY=

@@ -1,0 +1,20 @@
+name = "bsd-petition-web"
+main = "src/index.ts"
+compatibility_date = "2026-12-18"
+compatibility_flags = ["nodejs_compat"]
+
+account_id = "7a0c39354edd897a1a98f6c7e50c6873"
+
+[[kv_namespaces]]
+binding = "SIGNATURES"
+id = "6537935d546d458da77bbad2d078088d"
+preview_id = "ef07916530ea4a6ab8148c46a9f04a7a"
+
+[vars]
+# Set to "true" and add TURNSTILE_SITE_KEY / TURNSTILE_SECRET_KEY to enable Cloudflare Turnstile
+TURNSTILE_ENABLED = "false"
+TURNSTILE_SITE_KEY = ""
+
+# Secrets (set via `wrangler secret put`):
+#   ADMIN_KEY            - required for /admin/export
+#   TURNSTILE_SECRET_KEY - only if Turnstile enabled

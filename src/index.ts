@@ -1,0 +1,269 @@
+import { Hono } from "hono";
+import { renderPage } from "./page";
+import styles from "./styles";
+import {
+  validateSignInput,
+  emailKey,
+  toCsv,
+  validateTestimonialInput,
+  testimonialDisplayName,
+  type SignatureRecord,
+  type TestimonialRecord,
+} from "./signing";
+
+type Env = {
+  Bindings: {
+    SIGNATURES: KVNamespace;
+    ADMIN_KEY?: string;
+    TURNSTILE_ENABLED?: string;
+    TURNSTILE_SITE_KEY?: string;
+    TURNSTILE_SECRET_KEY?: string;
+  };
+};
+
+const app = new Hono<Env>();
+
+const COUNT_KEY = "meta:count";
+
+async function listTestimonials(kv: KVNamespace, status?: TestimonialRecord["status"]): Promise<TestimonialRecord[]> {
+  const records: TestimonialRecord[] = [];
+  let cursor: string | undefined;
+  do {
+    const list = await kv.list({ prefix: "tst:", cursor });
+    for (const k of list.keys) {
+      const raw = await kv.get(k.name);
+      if (raw) {
+        try {
+          const t = JSON.parse(raw) as TestimonialRecord;
+          if (!status || t.status === status) records.push(t);
+        } catch {
+          // skip malformed records
+        }
+      }
+    }
+    cursor = list.list_complete ? undefined : list.cursor;
+  } while (cursor);
+  records.sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
+  return records;
+}
+
+app.get("/", async (c) => {
+  const approved = (await listTestimonials(c.env.SIGNATURES, "approved")).slice(0, 50);
+  return c.html(
+    renderPage(
+      c.env.TURNSTILE_ENABLED === "true",
+      c.env.TURNSTILE_SITE_KEY ?? "",
+      approved.map((t) => ({
+        name: testimonialDisplayName(t),
+        relationship: t.relationship,
+        text: t.text,
+        submittedAt: t.submittedAt,
+      }))
+    )
+  );
+});
+
+app.get("/styles.css", (c) => {
+  c.header("Content-Type", "text/css; charset=utf-8");
+  c.header("Cache-Control", "public, max-age=3600");
+  return c.body(styles);
+});
+
+app.get("/api/count", async (c) => {
+  const raw = await c.env.SIGNATURES.get(COUNT_KEY);
+  return c.json({ count: raw ? parseInt(raw, 10) || 0 : 0 });
+});
+
+async function verifyTurnstile(env: Env["Bindings"], token: string, ip: string): Promise<boolean> {
+  if (env.TURNSTILE_ENABLED !== "true") return true;
+  if (!token || !env.TURNSTILE_SECRET_KEY) return false;
+  const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      secret: env.TURNSTILE_SECRET_KEY,
+      response: token,
+      remoteip: ip,
+    }),
+  });
+  const data = (await res.json()) as { success?: boolean };
+  return data.success === true;
+}
+
+app.post("/api/sign", async (c) => {
+  let body: Record<string, unknown>;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "Invalid request." }, 400);
+  }
+
+  // Honeypot: bots fill hidden "website" field — accept silently to avoid feedback.
+  if (typeof body.website === "string" && body.website.length > 0) {
+    return c.json({ ok: true, signature: "/s/ signer" });
+  }
+
+  const ip = c.req.header("cf-connecting-ip") ?? "";
+  const ua = (c.req.header("user-agent") ?? "").slice(0, 300);
+
+  // Per-IP rate limit: max 5 submissions / 10 minutes.
+  if (ip) {
+    const rlKey = `rl:${ip}`;
+    const hits = parseInt((await c.env.SIGNATURES.get(rlKey)) ?? "0", 10);
+    if (hits >= 5) {
+      return c.json({ error: "Too many submissions. Please try again later." }, 429);
+    }
+    await c.env.SIGNATURES.put(rlKey, String(hits + 1), { expirationTtl: 600 });
+  }
+
+  const token = typeof body["cf-turnstile-response"] === "string" ? (body["cf-turnstile-response"] as string) : "";
+  if (!(await verifyTurnstile(c.env, token, ip))) {
+    return c.json({ error: "Verification failed. Please try again." }, 403);
+  }
+
+  const { error, record } = validateSignInput(body);
+  if (error || !record) return c.json({ error: error ?? "Invalid submission." }, 400);
+
+  const key = await emailKey(record.email);
+  const existing = await c.env.SIGNATURES.get(key);
+  if (existing) {
+    return c.json(
+      { error: "This email address has already signed the petition. Each person may sign once." },
+      409
+    );
+  }
+
+  const full: SignatureRecord = {
+    ...record,
+    signedAt: new Date().toISOString(),
+    ip,
+    userAgent: ua,
+  };
+
+  await c.env.SIGNATURES.put(key, JSON.stringify(full));
+
+  const current = parseInt((await c.env.SIGNATURES.get(COUNT_KEY)) ?? "0", 10) || 0;
+  await c.env.SIGNATURES.put(COUNT_KEY, String(current + 1));
+
+  return c.json({ ok: true, signature: full.signature });
+});
+
+app.post("/api/testimonial", async (c) => {
+  let body: Record<string, unknown>;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "Invalid request." }, 400);
+  }
+
+  if (typeof body.website === "string" && body.website.length > 0) {
+    return c.json({ ok: true });
+  }
+
+  const ip = c.req.header("cf-connecting-ip") ?? "";
+  const ua = (c.req.header("user-agent") ?? "").slice(0, 300);
+
+  if (ip) {
+    const rlKey = `rl:${ip}`;
+    const hits = parseInt((await c.env.SIGNATURES.get(rlKey)) ?? "0", 10);
+    if (hits >= 5) {
+      return c.json({ error: "Too many submissions. Please try again later." }, 429);
+    }
+    await c.env.SIGNATURES.put(rlKey, String(hits + 1), { expirationTtl: 600 });
+  }
+
+  const token = typeof body["cf-turnstile-response"] === "string" ? (body["cf-turnstile-response"] as string) : "";
+  if (!(await verifyTurnstile(c.env, token, ip))) {
+    return c.json({ error: "Verification failed. Please try again." }, 403);
+  }
+
+  const { error, record } = validateTestimonialInput(body);
+  if (error || !record) return c.json({ error: error ?? "Invalid submission." }, 400);
+
+  const full: TestimonialRecord = {
+    ...record,
+    id: crypto.randomUUID(),
+    status: "pending",
+    submittedAt: new Date().toISOString(),
+    ip,
+    userAgent: ua,
+  };
+
+  await c.env.SIGNATURES.put(`tst:${full.id}`, JSON.stringify(full));
+  return c.json({ ok: true });
+});
+
+// List testimonials for review: GET /admin/testimonials?key=ADMIN_KEY[&status=pending]
+app.get("/admin/testimonials", async (c) => {
+  const key = c.req.query("key");
+  if (!c.env.ADMIN_KEY || key !== c.env.ADMIN_KEY) {
+    return c.text("Unauthorized", 401);
+  }
+  const status = c.req.query("status");
+  const filter = status === "approved" || status === "rejected" || status === "pending" ? status : undefined;
+  const records = await listTestimonials(c.env.SIGNATURES, filter);
+  return c.json({ count: records.length, testimonials: records });
+});
+
+// Moderate a testimonial: POST /admin/testimonials/moderate?key=ADMIN_KEY  {"id":"...","action":"approve"|"reject"}
+app.post("/admin/testimonials/moderate", async (c) => {
+  const key = c.req.query("key");
+  if (!c.env.ADMIN_KEY || key !== c.env.ADMIN_KEY) {
+    return c.text("Unauthorized", 401);
+  }
+  let body: Record<string, unknown>;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "Invalid request." }, 400);
+  }
+  const id = typeof body.id === "string" ? body.id : "";
+  const action = body.action === "approve" ? "approved" : body.action === "reject" ? "rejected" : null;
+  if (!id || !action) return c.json({ error: "Provide id and action ('approve' or 'reject')." }, 400);
+
+  const kvKey = `tst:${id}`;
+  const raw = await c.env.SIGNATURES.get(kvKey);
+  if (!raw) return c.json({ error: "Testimonial not found." }, 404);
+
+  const t = JSON.parse(raw) as TestimonialRecord;
+  t.status = action;
+  t.moderatedAt = new Date().toISOString();
+  await c.env.SIGNATURES.put(kvKey, JSON.stringify(t));
+  return c.json({ ok: true, id, status: action });
+});
+
+app.get("/admin/export", async (c) => {
+  const key = c.req.query("key");
+  if (!c.env.ADMIN_KEY || key !== c.env.ADMIN_KEY) {
+    return c.text("Unauthorized", 401);
+  }
+
+  const records: SignatureRecord[] = [];
+  let cursor: string | undefined;
+  do {
+    const list = await c.env.SIGNATURES.list({ prefix: "sig:", cursor });
+    for (const k of list.keys) {
+      const raw = await c.env.SIGNATURES.get(k.name);
+      if (raw) {
+        try {
+          records.push(JSON.parse(raw) as SignatureRecord);
+        } catch {
+          // skip malformed records
+        }
+      }
+    }
+    cursor = list.list_complete ? undefined : list.cursor;
+  } while (cursor);
+
+  records.sort((a, b) => a.signedAt.localeCompare(b.signedAt));
+
+  if (c.req.query("format") === "json") {
+    return c.json({ count: records.length, signatures: records });
+  }
+
+  c.header("Content-Type", "text/csv; charset=utf-8");
+  c.header("Content-Disposition", 'attachment; filename="petition-signatures.csv"');
+  return c.body(toCsv(records));
+});
+
+export default app;
