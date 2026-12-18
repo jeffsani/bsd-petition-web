@@ -20,22 +20,24 @@ function src(url: string, label?: string): string {
   return ` <a class="cite" href="${url}" target="_blank" rel="noopener">[${label ?? "source"}]</a>`;
 }
 
-function renderTestimonials(testimonials: PublicTestimonial[]): string {
-  if (testimonials.length === 0) {
-    return `<p class="note">No stories published yet — be the first to share your family's experience using the form below.</p>`;
-  }
-  return `<div class="voice-grid">${testimonials
-    .map((t) => {
-      const date = new Date(t.submittedAt);
-      const when = isNaN(date.getTime())
-        ? ""
-        : date.toLocaleDateString("en-US", { month: "short", year: "numeric" });
-      const meta = [esc(t.relationship), when].filter(Boolean).join(" · ");
-      return `<figure class="voice-card">
+function renderTestimonialCard(t: PublicTestimonial, hidden = false): string {
+  const date = new Date(t.submittedAt);
+  const when = isNaN(date.getTime())
+    ? ""
+    : date.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+  const meta = [esc(t.relationship), when].filter(Boolean).join(" · ");
+  return `<figure class="voice-card"${hidden ? ' aria-hidden="true"' : ""}>
   <blockquote>${esc(t.text)}</blockquote>
   <figcaption>— ${esc(t.name)}${meta ? `<span class="voice-meta">${meta}</span>` : ""}</figcaption>
 </figure>`;
-    })
+}
+
+function renderTestimonials(testimonials: PublicTestimonial[]): string {
+  if (testimonials.length === 0) {
+    return `<p class="sidebar-note">No stories published yet — be the first to share your family's experience.</p>`;
+  }
+  return `<div class="voices-panel">${testimonials
+    .map((t) => renderTestimonialCard(t))
     .join("\n")}</div>`;
 }
 
@@ -78,7 +80,7 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
   <div class="nav-links">
     <a href="#petition">The Petition</a>
     <a href="#data">The Data</a>
-    <a href="#voices">Stories</a>
+    <a href="/share">Share Your Story</a>
     <a href="#requests">Our Requests</a>
     <a href="#sign" class="nav-cta">Sign Now</a>
   </div>
@@ -276,59 +278,8 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
   </ol>
 </section>
 
-<section class="section" id="voices">
-  <h2><span class="sec-num">8</span> Community Voices</h2>
-  <p>Real experiences from Bellingham families, educators, and students. Submissions are reviewed before publication; you may share your name or remain anonymous.</p>
-  ${renderTestimonials(testimonials)}
-
-  <h3>Share Your Story</h3>
-  <form id="tst-form" class="sign-form" novalidate>
-    <div class="form-row">
-      <div class="field">
-        <label for="tname">Your Name <span class="req">*</span></label>
-        <input type="text" id="tname" name="tname" required maxlength="120" placeholder="Your name">
-      </div>
-      <div class="field">
-        <label for="trelationship">Relationship to District</label>
-        <select id="trelationship" name="trelationship">
-          <option value="">Select one (optional)…</option>
-          <option value="Parent/Guardian">Parent/Guardian</option>
-          <option value="Educator">Educator</option>
-          <option value="Student">Student</option>
-          <option value="Community Member">Community Member</option>
-        </select>
-      </div>
-    </div>
-    <div class="field">
-      <label class="checkbox">
-        <input type="checkbox" id="tanonymous" name="tanonymous">
-        <span><strong>Publish anonymously</strong> — your testimonial will be shown under "Anonymous" instead of your name.</span>
-      </label>
-    </div>
-    <div class="field">
-      <label for="ttext">Your Experience <span class="req">*</span></label>
-      <textarea id="ttext" name="ttext" rows="5" required minlength="20" maxlength="2000" placeholder="e.g., how homework or grading changes have affected your child's learning, confidence, or readiness (20–2,000 characters)"></textarea>
-    </div>
-    <div class="field">
-      <label for="temail">Email (optional, never published)</label>
-      <input type="email" id="temail" name="temail" maxlength="200" placeholder="you@example.com">
-    </div>
-    <div class="consent-box">
-      <label class="checkbox">
-        <input type="checkbox" id="consent_publish" name="consent_publish" required>
-        <span>I consent to this testimonial being reviewed and published on this website under the name shown above (or "Anonymous" if selected). <span class="req">*</span></span>
-      </label>
-    </div>
-    <div class="hp" aria-hidden="true">
-      <label>Leave this field blank<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
-    </div>
-    <button type="submit" class="btn btn-primary btn-large" id="tst-btn">Submit Your Story</button>
-    <p id="tst-msg" class="form-msg" role="status" aria-live="polite"></p>
-  </form>
-</section>
-
 <section class="section sign-section" id="sign">
-  <h2><span class="sec-num">9</span> Sign the Petition</h2>
+  <h2><span class="sec-num">8</span> Sign the Petition</h2>
   <p>To maximize participation across the community, signatures for this petition are collected electronically. Your typed name, combined with your consent below, serves as your legally binding electronic signature under the federal ESIGN Act and Washington's Uniform Electronic Transactions Act (RCW 1.80).</p>
 
   <form id="sign-form" class="sign-form" novalidate>
@@ -402,6 +353,11 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
 </section>
 </main>
 <aside class="sidebar">
+  <div class="sidebar-card" id="voices">
+    <h3>Community Voices</h3>
+    ${renderTestimonials(testimonials)}
+    <a class="btn btn-primary sidebar-cta" href="/share">Share Your Story</a>
+  </div>
   ${renderNews(news)}
   <div class="sidebar-card">
     <h3>Related Petitions</h3>
@@ -477,7 +433,92 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
       btn.textContent = 'Sign the Petition';
     });
   });
+})();
+</script>
+</body>
+</html>`;
+}
 
+export function renderSharePage(turnstileEnabled: boolean, turnstileSiteKey: string): string {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Share Your Story — Bellingham Public Schools Petition</title>
+<meta name="description" content="Share how homework and grading changes in Bellingham Public Schools have affected your family. Submissions are reviewed before publication.">
+<link rel="stylesheet" href="/styles.css">
+${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : ''}
+</head>
+<body>
+<nav class="nav">
+  <a class="nav-brand" href="/">BPS Homework Petition</a>
+  <div class="nav-links">
+    <a href="/#petition">The Petition</a>
+    <a href="/#data">The Data</a>
+    <a href="/#sign" class="nav-cta">Sign Now</a>
+  </div>
+</nav>
+
+<main>
+<section class="section">
+  <h2>Share Your Story</h2>
+  <p>Real experiences from Bellingham families, educators, and students help show the Board why meaningful homework and accountability matter. Submissions are reviewed before publication; you may share your name or remain anonymous.</p>
+
+  <form id="tst-form" class="sign-form" novalidate>
+    <div class="form-row">
+      <div class="field">
+        <label for="tname">Your Name <span class="req">*</span></label>
+        <input type="text" id="tname" name="tname" required maxlength="120" placeholder="Your name">
+      </div>
+      <div class="field">
+        <label for="trelationship">Relationship to District</label>
+        <select id="trelationship" name="trelationship">
+          <option value="">Select one (optional)…</option>
+          <option value="Parent/Guardian">Parent/Guardian</option>
+          <option value="Educator">Educator</option>
+          <option value="Student">Student</option>
+          <option value="Community Member">Community Member</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label class="checkbox">
+        <input type="checkbox" id="tanonymous" name="tanonymous">
+        <span><strong>Publish anonymously</strong> — your testimonial will be shown under "Anonymous" instead of your name.</span>
+      </label>
+    </div>
+    <div class="field">
+      <label for="ttext">Your Experience <span class="req">*</span></label>
+      <textarea id="ttext" name="ttext" rows="6" required minlength="20" maxlength="2000" placeholder="e.g., how homework or grading changes have affected your child's learning, confidence, or readiness (20–2,000 characters)"></textarea>
+    </div>
+    <div class="field">
+      <label for="temail">Email (optional, never published)</label>
+      <input type="email" id="temail" name="temail" maxlength="200" placeholder="you@example.com">
+    </div>
+    <div class="consent-box">
+      <label class="checkbox">
+        <input type="checkbox" id="consent_publish" name="consent_publish" required>
+        <span>I consent to this testimonial being reviewed and published on this website under the name shown above (or "Anonymous" if selected). <span class="req">*</span></span>
+      </label>
+    </div>
+    <div class="hp" aria-hidden="true">
+      <label>Leave this field blank<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    </div>
+    ${turnstileEnabled ? `<div class="cf-turnstile" data-sitekey="${turnstileSiteKey}"></div>` : ''}
+    <button type="submit" class="btn btn-primary btn-large" id="tst-btn">Submit Your Story</button>
+    <p id="tst-msg" class="form-msg" role="status" aria-live="polite"></p>
+  </form>
+</section>
+</main>
+
+<footer class="footer">
+  <p>This is an independent community petition. It is not affiliated with, endorsed by, or produced by Bellingham Public Schools.</p>
+  <p>Testimonials are reviewed by the petition organizers before publication; anonymous submissions are never publicly attributed.</p>
+</footer>
+
+<script>
+(function () {
   var tform = document.getElementById('tst-form');
   var tmsg = document.getElementById('tst-msg');
   var tbtn = document.getElementById('tst-btn');
@@ -499,7 +540,8 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
     }).then(function (res) {
       if (res.ok) {
         tform.reset();
-        tmsg.textContent = 'Thank you! Your story was submitted and will appear here after review.';
+        tmsg.textContent = 'Thank you! Your story was submitted and will appear on the petition page after review.';
+        tmsg.className = 'form-msg success';
       } else {
         tmsg.textContent = res.d.error || 'Something went wrong. Please try again.';
         tmsg.className = 'form-msg error';

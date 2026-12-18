@@ -204,7 +204,6 @@ ol.requests li { margin-bottom: 1rem; }
 }
 
 /* Community voices / testimonials */
-.voice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.1rem; margin: 1.3rem 0 0.5rem; }
 .voice-card {
   background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
   padding: 1.2rem 1.4rem; box-shadow: 0 1px 4px rgba(15,42,74,0.06);
@@ -241,6 +240,23 @@ ol.requests li { margin-bottom: 1rem; }
 .related-links .src { display: block; font-size: 0.75rem; font-weight: 400; color: var(--muted); margin-top: 0.2rem; }
 .sidebar-note { font-size: 0.78rem; color: var(--muted); margin-top: 0.9rem; }
 .sidebar-card + .sidebar-card { margin-top: 1.2rem; }
+
+/* Community voices sidebar panel */
+.voices-panel {
+  max-height: 22rem; overflow-y: auto; display: grid; gap: 0.8rem;
+  padding-right: 0.3rem; margin-bottom: 1rem;
+}
+.voices-panel .voice-card {
+  padding: 0.85rem 1rem; box-shadow: none;
+}
+.voices-panel .voice-card blockquote {
+  font-size: 0.88rem; margin-bottom: 0.5rem;
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.sidebar-cta { display: block; text-align: center; font-size: 0.9rem; padding: 0.65rem 1rem; }
+.sidebar-cta:hover { color: #fff; }
+
 @media (max-width: 960px) {
   .layout { grid-template-columns: 1fr; }
   .sidebar { position: static; padding: 0 1.5rem 2rem; }

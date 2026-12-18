@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { renderPage } from "./page";
+import { renderPage, renderSharePage } from "./page";
 import { getNews } from "./news";
 import styles from "./styles";
 import {
@@ -64,6 +64,15 @@ app.get("/", async (c) => {
         submittedAt: t.submittedAt,
       })),
       news
+    )
+  );
+});
+
+app.get("/share", (c) => {
+  return c.html(
+    renderSharePage(
+      c.env.TURNSTILE_ENABLED === "true",
+      c.env.TURNSTILE_SITE_KEY ?? ""
     )
   );
 });
