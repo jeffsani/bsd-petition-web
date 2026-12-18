@@ -1,4 +1,4 @@
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { renderPage, renderSharePage } from "./page";
 import { getNews } from "./news";
 import { renderAdmin } from "./admin";
@@ -20,6 +20,8 @@ type Env = {
     TURNSTILE_ENABLED?: string;
     TURNSTILE_SITE_KEY?: string;
     TURNSTILE_SECRET_KEY?: string;
+    ACCESS_TEAM_DOMAIN?: string;
+    ACCESS_AUD?: string;
   };
   Variables: {
     adminWho: string;
@@ -79,8 +81,65 @@ function isAdminHost(hostname: string): boolean {
   return hostname === "admin" || hostname.startsWith("admin.");
 }
 
-// Identity from Cloudflare Access header, or ADMIN_KEY fallback (dev / pre-Access).
-function adminIdentity(c: { req: { header: (n: string) => string | undefined; query: (n: string) => string | undefined }; env: Env["Bindings"] }): string | null {
+// Identity: verified Cloudflare Access JWT first, then the Access email header
+// (safe because workers.dev is disabled and admin.* sits behind Access), then
+// ADMIN_KEY fallback for dev / pre-Access.
+let accessKeysCache: { keys: JsonWebKey[]; fetchedAt: number } | null = null;
+
+async function getAccessKeys(env: Env["Bindings"]): Promise<JsonWebKey[]> {
+  if (accessKeysCache && Date.now() - accessKeysCache.fetchedAt < 3600_000) {
+    return accessKeysCache.keys;
+  }
+  const res = await fetch(`${env.ACCESS_TEAM_DOMAIN}/cdn-cgi/access/certs`);
+  const data = (await res.json()) as { keys?: JsonWebKey[] };
+  accessKeysCache = { keys: data.keys ?? [], fetchedAt: Date.now() };
+  return accessKeysCache.keys;
+}
+
+function b64urlDecode(s: string): Uint8Array {
+  const b64 = s.replace(/-/g, "+").replace(/_/g, "/");
+  return Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0));
+}
+
+async function verifyAccessJwt(env: Env["Bindings"], token: string): Promise<string | null> {
+  if (!env.ACCESS_AUD || !env.ACCESS_TEAM_DOMAIN) return null;
+  try {
+    const [h, p, s] = token.split(".");
+    const header = JSON.parse(new TextDecoder().decode(b64urlDecode(h))) as { kid?: string };
+    const payload = JSON.parse(new TextDecoder().decode(b64urlDecode(p))) as {
+      aud?: string | string[];
+      exp?: number;
+      email?: string;
+    };
+    const jwk = (await getAccessKeys(env)).find(
+      (k) => (k as JsonWebKey & { kid?: string }).kid === header.kid
+    );
+    if (!jwk) return null;
+    const key = await crypto.subtle.importKey(
+      "jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]
+    );
+    const ok = await crypto.subtle.verify(
+      "RSASSA-PKCS1-v1_5", key, b64urlDecode(s) as BufferSource, new TextEncoder().encode(`${h}.${p}`)
+    );
+    if (!ok) return null;
+    const aud = payload.aud;
+    const audOk = Array.isArray(aud) ? aud.includes(env.ACCESS_AUD) : aud === env.ACCESS_AUD;
+    if (!audOk) return null;
+    if (!payload.exp || payload.exp * 1000 < Date.now()) return null;
+    return payload.email ?? "access-user";
+  } catch {
+    return null;
+  }
+}
+
+async function adminIdentity(c: Context<Env>): Promise<string | null> {
+  const jwt =
+    c.req.header("cf-access-jwt-assertion") ??
+    (c.req.header("cookie")?.match(/(?:^|;\s*)CF_Authorization=([^;]+)/)?.[1] ?? "");
+  if (jwt) {
+    const email = await verifyAccessJwt(c.env, jwt);
+    if (email) return email;
+  }
   const email = c.req.header("cf-access-authenticated-user-email");
   if (email) return email;
   const key = c.req.query("key");
@@ -91,7 +150,7 @@ function adminIdentity(c: { req: { header: (n: string) => string | undefined; qu
 const adminApp = new Hono<Env>();
 
 adminApp.use("*", async (c, next) => {
-  const who = adminIdentity(c);
+  const who = await adminIdentity(c);
   if (!who) return c.text("Unauthorized", 401);
   c.set("adminWho", who);
   return next();

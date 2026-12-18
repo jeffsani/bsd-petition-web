@@ -2,6 +2,8 @@ name = "bsd-petition-web"
 main = "src/index.ts"
 compatibility_date = "2026-12-18"
 compatibility_flags = ["nodejs_compat"]
+# Only reachable via bellinghampetitions.org (Access-protected admin host can't be bypassed via workers.dev)
+workers_dev = false
 
 account_id = "7a0c39354edd897a1a98f6c7e50c6873"
 
@@ -18,6 +20,10 @@ preview_id = "ef07916530ea4a6ab8148c46a9f04a7a"
 TURNSTILE_ENABLED = "false"
 TURNSTILE_SITE_KEY = ""
 
+# Cloudflare Access JWT verification for admin.* (Zero Trust -> your admin app)
+ACCESS_TEAM_DOMAIN = "https://marigold68.cloudflareaccess.com"
+ACCESS_AUD = "3aed08f7cea599721a7375fea403067942cc743b47c75569c2fcf9b923b83ed9"
+
 # Secrets (set via `wrangler secret put`):
-#   ADMIN_KEY            - required for /admin/export
+#   ADMIN_KEY            - fallback for admin access (dev / pre-Access)
 #   TURNSTILE_SECRET_KEY - only if Turnstile enabled
