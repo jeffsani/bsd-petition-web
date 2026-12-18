@@ -103,6 +103,7 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
 </header>
 
 <div class="layout">
+<aside class="left-rail">
 <nav class="section-nav" aria-label="Petition sections">
   <p class="section-nav-title">In this petition</p>
   <a href="#petition"><span>01</span>Petition</a>
@@ -115,6 +116,19 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
   <a href="#sign"><span>08</span>Sign</a>
   <a href="#top" class="section-nav-top">Back to top</a>
 </nav>
+<div class="sidebar-card left-related">
+  <h3>Related Petitions</h3>
+  <ul class="related-links">
+    <li>
+      <a href="https://www.change.org/p/vote-of-no-confidence-in-bellingham-public-schools-superintendent-greg-baker" target="_blank" rel="noopener">
+        Vote of No Confidence in BPS Superintendent Greg Baker
+        <span class="src">change.org</span>
+      </a>
+    </li>
+  </ul>
+  <p class="sidebar-note">Community petitions run independently of this site.</p>
+</div>
+</aside>
 <main>
 <section class="section" id="petition">
   <h2><span class="sec-num">1</span> Petition Statement &amp; Call to Action</h2>
@@ -387,18 +401,6 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
     <a class="btn btn-primary sidebar-cta" href="/share">Share Your Story</a>
   </div>
   ${renderNews(news)}
-  <div class="sidebar-card">
-    <h3>Related Petitions</h3>
-    <ul class="related-links">
-      <li>
-        <a href="https://www.change.org/p/vote-of-no-confidence-in-bellingham-public-schools-superintendent-greg-baker" target="_blank" rel="noopener">
-          Vote of No Confidence in BPS Superintendent Greg Baker
-          <span class="src">change.org</span>
-        </a>
-      </li>
-    </ul>
-    <p class="sidebar-note">Community petitions run independently of this site.</p>
-  </div>
 </aside>
 </div>
 

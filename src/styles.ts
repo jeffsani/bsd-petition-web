@@ -226,8 +226,15 @@ ol.requests li { margin-bottom: 1rem; }
   gap: 2rem; align-items: start;
 }
 main { min-width: 0; }
-.section-nav {
+.left-rail {
   position: sticky; top: 4.5rem;
+  max-height: calc(100vh - 4.5rem); overflow-y: auto;
+  padding-bottom: 1rem;
+}
+.left-related { margin-left: 1.5rem; padding: 1rem; }
+.left-related h3 { font-size: 0.9rem; }
+.left-related .related-links a { font-size: 0.84rem; padding: 0.5rem 0.6rem; }
+.section-nav {
   padding: 5rem 0 1rem 1.5rem;
   font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
@@ -312,6 +319,8 @@ main { min-width: 0; }
 
 @media (max-width: 800px) {
   .layout { grid-template-columns: 1fr; }
+  .left-rail { display: contents; }
+  .left-related { order: 1; margin: 0 1.5rem 2rem; }
   .section-nav {
     position: static; display: flex; flex-wrap: wrap; gap: 0.35rem;
     padding: 1.25rem 1rem 0;
