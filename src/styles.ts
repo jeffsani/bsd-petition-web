@@ -330,4 +330,17 @@ main { min-width: 0; }
   .section-nav-top { border-top: 1px solid var(--border) !important; }
   .sidebar { grid-column: auto; padding: 0 1.5rem 2rem; }
 }
+
+/* Share links */
+.share-links { list-style: none; margin-bottom: 0.4rem; }
+.share-links li { margin-bottom: 0.5rem; }
+.share-links a, .share-copy {
+  display: block; width: 100%; text-align: center;
+  font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 0.88rem; font-weight: 600;
+  padding: 0.55rem 0.7rem; border-radius: 8px;
+  background: #f4f7fb; border: 1px solid var(--border);
+  color: var(--navy-2); text-decoration: none; cursor: pointer;
+}
+.share-links a:hover, .share-copy:hover { border-color: var(--accent); color: var(--accent-2); }
 `;

@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { renderPage, renderSharePage } from "./page";
 import { getNews } from "./news";
+import { renderAdmin } from "./admin";
 import styles from "./styles";
 import {
   validateSignInput,
@@ -19,6 +20,9 @@ type Env = {
     TURNSTILE_ENABLED?: string;
     TURNSTILE_SITE_KEY?: string;
     TURNSTILE_SECRET_KEY?: string;
+  };
+  Variables: {
+    adminWho: string;
   };
 };
 
@@ -47,6 +51,104 @@ async function listTestimonials(kv: KVNamespace, status?: TestimonialRecord["sta
   records.sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
   return records;
 }
+
+async function listSignatures(kv: KVNamespace): Promise<SignatureRecord[]> {
+  const records: SignatureRecord[] = [];
+  let cursor: string | undefined;
+  do {
+    const list = await kv.list({ prefix: "sig:", cursor });
+    for (const k of list.keys) {
+      const raw = await kv.get(k.name);
+      if (raw) {
+        try {
+          records.push(JSON.parse(raw) as SignatureRecord);
+        } catch {
+          // skip malformed records
+        }
+      }
+    }
+    cursor = list.list_complete ? undefined : list.cursor;
+  } while (cursor);
+  records.sort((a, b) => a.signedAt.localeCompare(b.signedAt));
+  return records;
+}
+
+/* ---------------- Admin sub-app (admin.bellinghampetitions.org) ---------------- */
+
+function isAdminHost(hostname: string): boolean {
+  return hostname === "admin" || hostname.startsWith("admin.");
+}
+
+// Identity from Cloudflare Access header, or ADMIN_KEY fallback (dev / pre-Access).
+function adminIdentity(c: { req: { header: (n: string) => string | undefined; query: (n: string) => string | undefined }; env: Env["Bindings"] }): string | null {
+  const email = c.req.header("cf-access-authenticated-user-email");
+  if (email) return email;
+  const key = c.req.query("key");
+  if (c.env.ADMIN_KEY && key === c.env.ADMIN_KEY) return "admin-key";
+  return null;
+}
+
+const adminApp = new Hono<Env>();
+
+adminApp.use("*", async (c, next) => {
+  const who = adminIdentity(c);
+  if (!who) return c.text("Unauthorized", 401);
+  c.set("adminWho", who);
+  return next();
+});
+
+adminApp.get("/", async (c) => {
+  const kv = c.env.SIGNATURES;
+  const [countRaw, testimonials] = await Promise.all([
+    kv.get(COUNT_KEY),
+    listTestimonials(kv),
+  ]);
+  return c.html(
+    renderAdmin({
+      key: c.req.query("key") ?? "",
+      authedAs: c.get("adminWho"),
+      signatureCount: parseInt(countRaw ?? "0", 10) || 0,
+      pending: testimonials.filter((t) => t.status === "pending"),
+      approved: testimonials.filter((t) => t.status === "approved"),
+      rejected: testimonials.filter((t) => t.status === "rejected"),
+      flash: c.req.query("flash"),
+    })
+  );
+});
+
+adminApp.post("/moderate", async (c) => {
+  const body = (await c.req.parseBody()) as Record<string, unknown>;
+  const key = c.req.query("key") ?? "";
+  const id = typeof body.id === "string" ? body.id : "";
+  const action = body.action === "approve" ? "approved" : body.action === "reject" ? "rejected" : null;
+  if (!id || !action) return c.redirect(`/?key=${encodeURIComponent(key)}&flash=${encodeURIComponent("Invalid moderation request.")}`);
+
+  const kvKey = `tst:${id}`;
+  const raw = await c.env.SIGNATURES.get(kvKey);
+  if (!raw) return c.redirect(`/?key=${encodeURIComponent(key)}&flash=${encodeURIComponent("Testimonial not found.")}`);
+
+  const t = JSON.parse(raw) as TestimonialRecord;
+  t.status = action;
+  t.moderatedAt = new Date().toISOString();
+  await c.env.SIGNATURES.put(kvKey, JSON.stringify(t));
+  return c.redirect(`/?key=${encodeURIComponent(key)}&flash=${encodeURIComponent(`Testimonial ${action}.`)}`);
+});
+
+adminApp.get("/export", async (c) => {
+  const records = await listSignatures(c.env.SIGNATURES);
+  if (c.req.query("format") === "json") {
+    return c.json({ count: records.length, signatures: records });
+  }
+  c.header("Content-Type", "text/csv; charset=utf-8");
+  c.header("Content-Disposition", 'attachment; filename="petition-signatures.csv"');
+  return c.body(toCsv(records));
+});
+
+// Route admin.* hosts to the admin app before any public route.
+app.use("*", async (c, next) => {
+  if (!isAdminHost(new URL(c.req.url).hostname)) return next();
+  return adminApp.fetch(c.req.raw, c.env, c.executionCtx);
+});
 
 app.get("/", async (c) => {
   const [approved, news] = await Promise.all([
@@ -252,24 +354,7 @@ app.get("/admin/export", async (c) => {
     return c.text("Unauthorized", 401);
   }
 
-  const records: SignatureRecord[] = [];
-  let cursor: string | undefined;
-  do {
-    const list = await c.env.SIGNATURES.list({ prefix: "sig:", cursor });
-    for (const k of list.keys) {
-      const raw = await c.env.SIGNATURES.get(k.name);
-      if (raw) {
-        try {
-          records.push(JSON.parse(raw) as SignatureRecord);
-        } catch {
-          // skip malformed records
-        }
-      }
-    }
-    cursor = list.list_complete ? undefined : list.cursor;
-  } while (cursor);
-
-  records.sort((a, b) => a.signedAt.localeCompare(b.signedAt));
+  const records = await listSignatures(c.env.SIGNATURES);
 
   if (c.req.query("format") === "json") {
     return c.json({ count: records.length, signatures: records });

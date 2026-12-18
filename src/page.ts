@@ -90,7 +90,7 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
   <div class="hero-inner">
     <p class="hero-kicker">Bellingham Public Schools &middot; Community Petition</p>
     <h1>Restore Meaningful K-12 Homework and Accountability Standards</h1>
-    <p class="hero-sub">A petition to the Bellingham Public Schools Board of Directors and Superintendent Dr.&nbsp;Greg Baker to revisit and revise Procedure&nbsp;2420 (Grading and Progress Reports).</p>
+    <p class="hero-sub">A petition to the Bellingham Public Schools Board of Directors and Superintendent Dr.&nbsp;Greg Baker to revisit and revise Procedure&nbsp;2420 (Grading and Progress Reports) — restoring grade-appropriate homework on a graduated scale, from nightly shared reading in kindergarten to real coursework in high school.</p>
     <div class="hero-actions">
       <a href="#petition" class="btn btn-ghost">Read the Full Petition</a>
       <a href="#sign" class="btn btn-primary">Sign the Petition</a>
@@ -267,7 +267,7 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
 
 <section class="section" id="enrollment">
   <h2><span class="sec-num">5</span> Enrollment Decline &amp; the Rise of Alternatives in Whatcom County</h2>
-  <p>Bellingham families are voting with their feet. While the district rightly points to falling birth rates and housing costs as drivers, local reporting shows families are also actively choosing private schools, homeschooling, and partnership programs at accelerating rates.</p>
+  <p>Whatcom and Skagit public schools enrolled roughly 4,000 fewer K-12 students in 2025 than in 2019. According to local reporting, much of that decline likely reflects lower birth rates now reaching kindergarten classrooms — not families leaving. Still, a measurable share is explained by growth in alternatives: private school enrollment is up about 25% countywide and homeschooling remains above pre-pandemic levels.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Indicator</th><th>Change (2019 → 2025)</th><th>Source</th></tr></thead>
@@ -280,9 +280,10 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
       </tbody>
     </table>
   </div>
+  <p class="note">For accuracy: of the ~2,000-student Whatcom County decline, private school and homeschool growth together account for roughly 800 students at most (private school reporting is incomplete). The remainder is largely demographic. Enrollment decline alone does not demonstrate dissatisfaction with Procedure 2420 — but every departing student reduces district funding, and growing alternatives signal that some families are actively seeking different academic expectations.</p>
   <p>Some families who make the switch discover the expectation gap only at the admissions door: private school entrance exams (such as the ISEE used by independent schools for elementary admission) routinely test skills (fluent arithmetic, multi-step word problems, sustained reading comprehension) at a level beyond what local students are held accountable for under current grading practices.</p>
   <div class="callout">
-    <p><strong>Why this matters:</strong> Every family that leaves for a private school or homeschool represents lost enrollment funding, and often lost confidence. The district's own demographer has noted that private enrollment in Bellingham "is higher than it was prior to the start of the pandemic." Restoring visible academic rigor and accountability is one of the most direct ways the district can rebuild that confidence.</p>
+    <p><strong>Why this matters:</strong> Families leave public schools for many reasons — demographics, housing costs, religion, and academic preferences among them. Regardless of cause, each student who leaves represents lost enrollment funding. The district's own demographer has noted that private enrollment in Bellingham "is higher than it was prior to the start of the pandemic." Restoring visible academic rigor and accountability is one of the most direct ways the district can rebuild family confidence and compete for enrollment.</p>
   </div>
 </section>
 
@@ -395,6 +396,17 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
 </section>
 </main>
 <aside class="sidebar">
+  <div class="sidebar-card">
+    <h3>Share This Petition</h3>
+    <ul class="share-links">
+      <li><a id="share-fb" target="_blank" rel="noopener">Share on Facebook</a></li>
+      <li><a id="share-x" target="_blank" rel="noopener">Share on X (Twitter)</a></li>
+      <li><a id="share-email">Share by Email</a></li>
+      <li><a id="share-sms">Share by Text</a></li>
+      <li><button type="button" id="share-copy" class="share-copy">Copy petition link</button></li>
+    </ul>
+    <p class="sidebar-note">Want to discuss? Join the conversation on the <a href="https://www.change.org/p/vote-of-no-confidence-in-bellingham-public-schools-superintendent-greg-baker" target="_blank" rel="noopener">related change.org petition</a>.</p>
+  </div>
   <div class="sidebar-card" id="voices">
     <h3>Community Voices</h3>
     ${renderTestimonials(testimonials)}
@@ -416,6 +428,31 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
 
 <script>
 (function () {
+  // Share links — built from the current URL so they work on any domain/subdomain.
+  var pageUrl = location.href.split('#')[0];
+  var shareText = 'Restore meaningful homework and accountability in Bellingham Public Schools — sign the petition:';
+  var enc = encodeURIComponent;
+  var fb = document.getElementById('share-fb');
+  if (fb) fb.href = 'https://www.facebook.com/sharer/sharer.php?u=' + enc(pageUrl);
+  var x = document.getElementById('share-x');
+  if (x) x.href = 'https://twitter.com/intent/tweet?url=' + enc(pageUrl) + '&text=' + enc('Restore meaningful homework and accountability in Bellingham Public Schools — sign the petition');
+  var em = document.getElementById('share-email');
+  if (em) em.href = 'mailto:?subject=' + enc('Bellingham schools homework petition') + '&body=' + enc('I thought you might want to see this community petition on restoring meaningful homework in Bellingham Public Schools:\n\n' + pageUrl);
+  var sms = document.getElementById('share-sms');
+  if (sms) sms.href = 'sms:?&body=' + enc(shareText + ' ' + pageUrl);
+  var copyBtn = document.getElementById('share-copy');
+  if (copyBtn) copyBtn.addEventListener('click', function () {
+    function done() { copyBtn.textContent = 'Link copied!'; setTimeout(function () { copyBtn.textContent = 'Copy petition link'; }, 2000); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(pageUrl).then(done, done);
+    } else {
+      var t = document.createElement('textarea');
+      t.value = pageUrl; document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(t); done();
+    }
+  });
+
   var topLink = document.querySelector('.back-to-top');
   function updateTopLink() {
     topLink.classList.toggle('is-visible', window.scrollY > 500);
