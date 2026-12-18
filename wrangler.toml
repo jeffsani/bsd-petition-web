@@ -4,6 +4,10 @@ compatibility_date = "2026-12-18"
 compatibility_flags = ["nodejs_compat"]
 # Only reachable via bellinghampetitions.org (Access-protected admin host can't be bypassed via workers.dev)
 workers_dev = false
+routes = [
+  { pattern = "homeworkmatters.bellinghampetitions.org", custom_domain = true },
+  { pattern = "admin.bellinghampetitions.org", custom_domain = true },
+]
 
 account_id = "7a0c39354edd897a1a98f6c7e50c6873"
 
