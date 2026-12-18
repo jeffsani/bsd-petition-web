@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { renderPage } from "./page";
+import { getNews } from "./news";
 import styles from "./styles";
 import {
   validateSignInput,
@@ -48,17 +49,21 @@ async function listTestimonials(kv: KVNamespace, status?: TestimonialRecord["sta
 }
 
 app.get("/", async (c) => {
-  const approved = (await listTestimonials(c.env.SIGNATURES, "approved")).slice(0, 50);
+  const [approved, news] = await Promise.all([
+    listTestimonials(c.env.SIGNATURES, "approved"),
+    getNews(c.env.SIGNATURES),
+  ]);
   return c.html(
     renderPage(
       c.env.TURNSTILE_ENABLED === "true",
       c.env.TURNSTILE_SITE_KEY ?? "",
-      approved.map((t) => ({
+      approved.slice(0, 50).map((t) => ({
         name: testimonialDisplayName(t),
         relationship: t.relationship,
         text: t.text,
         submittedAt: t.submittedAt,
-      }))
+      })),
+      news
     )
   );
 });

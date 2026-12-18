@@ -1,3 +1,5 @@
+import type { NewsItem } from "./news";
+
 export interface PublicTestimonial {
   name: string;
   relationship: string;
@@ -37,7 +39,28 @@ function renderTestimonials(testimonials: PublicTestimonial[]): string {
     .join("\n")}</div>`;
 }
 
-export function renderPage(turnstileEnabled: boolean, turnstileSiteKey: string, testimonials: PublicTestimonial[] = []): string {
+function renderNews(items: NewsItem[]): string {
+  return `<div class="sidebar-card">
+    <h3>In the News: Bellingham Schools</h3>
+    <ul class="related-links news-links">${items
+      .map((n) => {
+        const d = new Date(n.date);
+        const when = isNaN(d.getTime())
+          ? ""
+          : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+        return `<li>
+        <a href="${esc(n.url)}" target="_blank" rel="noopener">
+          ${esc(n.title)}
+          <span class="src">${esc(n.source)}${when ? ` · ${when}` : ""}</span>
+        </a>
+      </li>`;
+      })
+      .join("\n")}</ul>
+    <p class="sidebar-note">Recent education coverage from local outlets.</p>
+  </div>`;
+}
+
+export function renderPage(turnstileEnabled: boolean, turnstileSiteKey: string, testimonials: PublicTestimonial[] = [], news: NewsItem[] = []): string {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -45,6 +68,7 @@ export function renderPage(turnstileEnabled: boolean, turnstileSiteKey: string, 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Restore Meaningful K–12 Homework — Bellingham Public Schools Petition</title>
 <meta name="description" content="Community petition urging Bellingham Public Schools to revise Procedure 2420 and restore meaningful, grade-appropriate homework and accountability standards across K–12.">
+<link rel="preload" as="image" href="/images/hero-school.jpg">
 <link rel="stylesheet" href="/styles.css">
 ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : ''}
 </head>
@@ -94,6 +118,15 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
   </ul>
   <h3>Was This Decision Based on a Majority of Parents?</h3>
   <p>Notably, Procedure 2420 attributes its development to internal "Teacher content work teams" rather than a district-wide parent vote or a representative majority parent survey. Families across Bellingham were not given an opportunity to vote on whether daily homework and deadline accountability should be eliminated from their children's education.</p>
+
+  <h3>Does the Data Support the Equity Rationale?</h3>
+  <p>The policy's core premise is that homework is inequitable because some students lack a supportive environment to complete it. But the district has published <strong>no local evidence</strong> for how many students that actually describes—and the available data suggests it is a minority of families, not a majority:</p>
+  <ul>
+    <li><strong>Nationally, roughly 1 in 6 teens is affected:</strong> Pew Research finds about <strong>17%</strong> of U.S. teens are sometimes or often unable to complete homework for lack of a computer or internet connection, and about <strong>15%</strong> of households with school-age children lack high-speed internet.${src("https://www.pewresearch.org/short-reads/2018/10/26/nearly-one-in-five-teens-cant-always-finish-their-homework-because-of-the-digital-divide/")}</li>
+    <li><strong>Locally, a minority population:</strong> About <strong>42%</strong> of Bellingham students qualify as low-income (OSPI, 2025–26)—a substantial minority that deserves targeted support, but not a majority of students for whom homework is impossible.${src("https://reportcard.ospi.k12.wa.us/ReportCard/ViewSchoolOrDistrict/100020")}</li>
+    <li><strong>The "equitable grading" evidence base is thin:</strong> A 2024 Fordham Institute analysis of the grading-reform framework underlying this policy family found it has "proffered little evidence of greater learning," has supercharged grade inflation, and that "lenient grading leads to less learning"—meaning the students the policy claims to protect may be harmed most.${src("https://fordhaminstitute.org/national/research/think-again-does-equitable-grading-benefit-students")}</li>
+  </ul>
+  <p>In other words, the policy lowers expectations for <em>every</em> student to accommodate a documented minority—rather than supporting that minority directly (supervised study time, homework centers, printed materials, deadline flexibility) while maintaining standards for all.</p>
   <div class="callout">
     <strong>Transparency Action Request:</strong> As part of this petition, we formally request that the district publicly release any parent, student, or teacher survey data collected prior to adopting Procedure 2420—including complete question wording, sample sizes, and response rates—through formal public comment or pursuant to the Washington Public Records Act (RCW 42.56).
   </div>
@@ -219,7 +252,7 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
     </div>
     <div class="impact-card">
       <h4>Executive Functioning &amp; Post-Secondary Readiness</h4>
-      <p>Eliminating deadlines, late-work consequences, and practice expectations leaves students unprepared for AP and IB coursework, college classes, skilled trades, and modern workplaces, all of which require timely preparation and personal accountability.</p>
+      <p>In every profession and every college course, work product matters: deliverables are judged, deadlines count, and effort factors into outcomes. Homework is a student's earliest model of that reality. Eliminating deadlines, late-work consequences, and practice expectations leaves students unprepared for AP and IB coursework, college classes, skilled trades, and modern workplaces—none of which offer unlimited retakes.</p>
     </div>
     <div class="impact-card">
       <h4>Equity Backfire</h4>
@@ -369,6 +402,7 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
 </section>
 </main>
 <aside class="sidebar">
+  ${renderNews(news)}
   <div class="sidebar-card">
     <h3>Related Petitions</h3>
     <ul class="related-links">
@@ -388,6 +422,7 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
   <p>This is an independent community petition. It is not affiliated with, endorsed by, or produced by Bellingham Public Schools.</p>
   <p>Signature records (name, email, timestamp, and consent record) are retained securely and provided to the Bellingham Public Schools Board of Directors upon petition submission. Email addresses are never published. Testimonials are reviewed by the petition organizers before publication; anonymous submissions are never publicly attributed.</p>
   <p class="legal">Electronic signatures on this petition are collected under the federal ESIGN Act and Washington's Uniform Electronic Transactions Act (RCW 1.80). Acceptance of electronic signatures for school board petitions remains subject to district policy.</p>
+  <p class="legal">Hero photo by <a href="https://unsplash.com/@cdc" target="_blank" rel="noopener" style="color:#b8c6d9;">CDC</a> on Unsplash.</p>
 </footer>
 
 <script>

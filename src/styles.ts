@@ -46,9 +46,11 @@ a:hover { color: var(--accent-2); }
 
 /* Hero */
 .hero {
-  background: linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 60%, #274d7d 100%);
+  background:
+    linear-gradient(180deg, rgba(15,42,74,0.80) 0%, rgba(15,42,74,0.76) 55%, rgba(15,42,74,0.94) 100%),
+    url('/images/hero-school.jpg') center 35%/cover no-repeat;
   color: #fff;
-  padding: 5.5rem 1.5rem 4.5rem;
+  padding: 6.5rem 1.5rem 5.5rem;
   text-align: center;
 }
 .hero-inner { max-width: 780px; margin: 0 auto; }
@@ -238,6 +240,7 @@ ol.requests li { margin-bottom: 1rem; }
 .related-links a:hover { border-color: var(--accent); color: var(--accent-2); }
 .related-links .src { display: block; font-size: 0.75rem; font-weight: 400; color: var(--muted); margin-top: 0.2rem; }
 .sidebar-note { font-size: 0.78rem; color: var(--muted); margin-top: 0.9rem; }
+.sidebar-card + .sidebar-card { margin-top: 1.2rem; }
 @media (max-width: 960px) {
   .layout { grid-template-columns: 1fr; }
   .sidebar { position: static; padding: 0 1.5rem 2rem; }

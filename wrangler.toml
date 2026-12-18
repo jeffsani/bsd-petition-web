@@ -5,6 +5,9 @@ compatibility_flags = ["nodejs_compat"]
 
 account_id = "7a0c39354edd897a1a98f6c7e50c6873"
 
+[assets]
+directory = "./public"
+
 [[kv_namespaces]]
 binding = "SIGNATURES"
 id = "6537935d546d458da77bbad2d078088d"
