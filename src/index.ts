@@ -112,7 +112,7 @@ app.post("/api/sign", async (c) => {
     return c.json({ error: "Invalid request." }, 400);
   }
 
-  // Honeypot: bots fill hidden "website" field — accept silently to avoid feedback.
+  // Honeypot: bots fill hidden "website" field; accept silently to avoid feedback.
   if (typeof body.website === "string" && body.website.length > 0) {
     return c.json({ ok: true, signature: "/s/ signer" });
   }

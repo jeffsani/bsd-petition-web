@@ -28,13 +28,13 @@ function renderTestimonialCard(t: PublicTestimonial, hidden = false): string {
   const meta = [esc(t.relationship), when].filter(Boolean).join(" · ");
   return `<figure class="voice-card"${hidden ? ' aria-hidden="true"' : ""}>
   <blockquote>${esc(t.text)}</blockquote>
-  <figcaption>— ${esc(t.name)}${meta ? `<span class="voice-meta">${meta}</span>` : ""}</figcaption>
+  <figcaption>${esc(t.name)}${meta ? `<span class="voice-meta">${meta}</span>` : ""}</figcaption>
 </figure>`;
 }
 
 function renderTestimonials(testimonials: PublicTestimonial[]): string {
   if (testimonials.length === 0) {
-    return `<p class="sidebar-note">No stories published yet — be the first to share your family's experience.</p>`;
+    return `<p class="sidebar-note">No stories published yet. Be the first to share your family's experience.</p>`;
   }
   return `<div class="voices-panel">${testimonials
     .map((t) => renderTestimonialCard(t))
@@ -68,8 +68,8 @@ export function renderPage(turnstileEnabled: boolean, turnstileSiteKey: string, 
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Restore Meaningful K–12 Homework — Bellingham Public Schools Petition</title>
-<meta name="description" content="Community petition urging Bellingham Public Schools to revise Procedure 2420 and restore meaningful, grade-appropriate homework and accountability standards across K–12.">
+<title>Restore Meaningful K-12 Homework - Bellingham Public Schools Petition</title>
+<meta name="description" content="Community petition urging Bellingham Public Schools to revise Procedure 2420 and restore meaningful, grade-appropriate homework and accountability standards across K-12.">
 <link rel="preload" as="image" href="/images/hero-school.jpg">
 <link rel="stylesheet" href="/styles.css">
 ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : ''}
@@ -89,14 +89,14 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
 <header class="hero" id="top">
   <div class="hero-inner">
     <p class="hero-kicker">Bellingham Public Schools &middot; Community Petition</p>
-    <h1>Restore Meaningful K–12 Homework and Accountability Standards</h1>
-    <p class="hero-sub">A petition to the Bellingham Public Schools Board of Directors and Superintendent Dr.&nbsp;Greg Baker to revisit and revise Procedure&nbsp;2420 — Grading and Progress Reports.</p>
+    <h1>Restore Meaningful K-12 Homework and Accountability Standards</h1>
+    <p class="hero-sub">A petition to the Bellingham Public Schools Board of Directors and Superintendent Dr.&nbsp;Greg Baker to revisit and revise Procedure&nbsp;2420 (Grading and Progress Reports).</p>
     <div class="hero-actions">
       <a href="#petition" class="btn btn-ghost">Read the Full Petition</a>
       <a href="#sign" class="btn btn-primary">Sign the Petition</a>
     </div>
     <div class="signature-counter">
-      <span class="counter-number" id="sig-count">&mdash;</span>
+      <span class="counter-number" id="sig-count">&hellip;</span>
       <span class="counter-label">community members have signed</span>
     </div>
   </div>
@@ -118,8 +118,8 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
 <main>
 <section class="section" id="petition">
   <h2><span class="sec-num">1</span> Petition Statement &amp; Call to Action</h2>
-  <p>We, the undersigned parents, guardians, and community members of Bellingham Public Schools (BPS), respectfully petition the Board of Directors and Superintendent Dr. Greg Baker to revisit and revise Bellingham Public Schools <a href="https://www.bellinghamschools.org/school-board/policies-procedures/policy-details/~board/policies-procedures/post/2420-procedure-grading-and-progress-reports" target="_blank" rel="noopener">Procedure 2420 – Grading and Progress Reports</a>. Specifically, we urge the district to restore structured, required homework scaled gradually by grade—from nightly shared reading in kindergarten to substantial coursework in high school—alongside meaningful accountability for student practice, task completion, and timeliness across grades K–12.</p>
-  <p>Eliminating graded and required homework—while removing behavioral accountability for effort, completion, and deadlines—places students at risk of long-term academic setbacks. Without regular independent practice and clear expectations for responsibility, students lose vital opportunities to build the study habits, self-discipline, and foundational mastery required for higher education, career readiness, and civic life. Furthermore, shifting away from rigorous, transparent academic standards erodes community confidence in our public schools at a critical moment for the district.</p>
+  <p>We, the undersigned parents, guardians, and community members of Bellingham Public Schools (BPS), respectfully petition the Board of Directors and Superintendent Dr. Greg Baker to revisit and revise Bellingham Public Schools <a href="https://www.bellinghamschools.org/school-board/policies-procedures/policy-details/~board/policies-procedures/post/2420-procedure-grading-and-progress-reports" target="_blank" rel="noopener">Procedure 2420, Grading and Progress Reports</a>. Specifically, we urge the district to restore structured, required homework scaled gradually by grade (from nightly shared reading in kindergarten to substantial coursework in high school) alongside meaningful accountability for student practice, task completion, and timeliness across grades K-12.</p>
+  <p>Eliminating graded and required homework, while removing behavioral accountability for effort, completion, and deadlines, places students at risk of long-term academic setbacks. Without regular independent practice and clear expectations for responsibility, students lose vital opportunities to build the study habits, self-discipline, and foundational mastery required for higher education, career readiness, and civic life. Shifting away from rigorous, transparent academic standards also erodes community confidence in our public schools at a critical moment for the district.</p>
 </section>
 
 <section class="section" id="background">
@@ -131,18 +131,18 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
     <li><strong>Additional Policy Shifts:</strong> The procedure mandates that "grades will be based on learning, not behavior," excluding late work, task completion, and student effort from academic grades. It also requires opportunities for "multiple retakes and re-dos," discourages extra credit, and instructs educators to avoid averaging student scores over time.</li>
   </ul>
   <h3>Was This Decision Based on a Majority of Parents?</h3>
-  <p>Notably, Procedure 2420 attributes its development to internal "Teacher content work teams" rather than a district-wide parent vote or a representative majority parent survey. Families across Bellingham were not given an opportunity to vote on whether daily homework and deadline accountability should be eliminated from their children's education.</p>
+  <p>Procedure 2420 attributes its development to internal "Teacher content work teams" rather than a district-wide parent vote or a representative majority parent survey. Families across Bellingham were not given an opportunity to vote on whether daily homework and deadline accountability should be eliminated from their children's education.</p>
 
   <h3>Does the Data Support the Equity Rationale?</h3>
-  <p>The policy's core premise is that homework is inequitable because some students lack a supportive environment to complete it. But the district has published <strong>no local evidence</strong> for how many students that actually describes—and the available data suggests it is a minority of families, not a majority:</p>
+  <p>The policy's core premise is that homework is inequitable because some students lack a supportive environment to complete it. But the district has published <strong>no local evidence</strong> for how many students that actually describes. The available data suggests it is a minority of families, not a majority:</p>
   <ul>
     <li><strong>Nationally, roughly 1 in 6 teens is affected:</strong> Pew Research finds about <strong>17%</strong> of U.S. teens are sometimes or often unable to complete homework for lack of a computer or internet connection, and about <strong>15%</strong> of households with school-age children lack high-speed internet.${src("https://www.pewresearch.org/short-reads/2018/10/26/nearly-one-in-five-teens-cant-always-finish-their-homework-because-of-the-digital-divide/")}</li>
-    <li><strong>Locally, a minority population:</strong> About <strong>42%</strong> of Bellingham students qualify as low-income (OSPI, 2025–26)—a substantial minority that deserves targeted support, but not a majority of students for whom homework is impossible.${src("https://reportcard.ospi.k12.wa.us/ReportCard/ViewSchoolOrDistrict/100020")}</li>
-    <li><strong>The "equitable grading" evidence base is thin:</strong> A 2024 Fordham Institute analysis of the grading-reform framework underlying this policy family found it has "proffered little evidence of greater learning," has supercharged grade inflation, and that "lenient grading leads to less learning"—meaning the students the policy claims to protect may be harmed most.${src("https://fordhaminstitute.org/national/research/think-again-does-equitable-grading-benefit-students")}</li>
+    <li><strong>Locally, a minority population:</strong> About <strong>42%</strong> of Bellingham students qualify as low-income (OSPI, 2025-26), a substantial minority that deserves targeted support, but not a majority of students for whom homework is impossible.${src("https://reportcard.ospi.k12.wa.us/ReportCard/ViewSchoolOrDistrict/100020")}</li>
+    <li><strong>The "equitable grading" evidence base is thin:</strong> A 2024 Fordham Institute analysis of the grading-reform framework underlying this policy family found it has "proffered little evidence of greater learning," has supercharged grade inflation, and that "lenient grading leads to less learning", meaning the students the policy claims to protect may be harmed most.${src("https://fordhaminstitute.org/national/research/think-again-does-equitable-grading-benefit-students")}</li>
   </ul>
-  <p>In other words, the policy lowers expectations for <em>every</em> student to accommodate a documented minority—rather than supporting that minority directly (supervised study time, homework centers, printed materials, deadline flexibility) while maintaining standards for all.</p>
+  <p>In other words, the policy lowers expectations for <em>every</em> student to accommodate a documented minority, rather than supporting that minority directly (supervised study time, homework centers, printed materials, deadline flexibility) while maintaining standards for all.</p>
   <div class="callout">
-    <strong>Transparency Action Request:</strong> As part of this petition, we formally request that the district publicly release any parent, student, or teacher survey data collected prior to adopting Procedure 2420—including complete question wording, sample sizes, and response rates—through formal public comment or pursuant to the Washington Public Records Act (RCW 42.56).
+    <strong>Transparency Action Request:</strong> As part of this petition, we formally request that the district publicly release any parent, student, or teacher survey data collected prior to adopting Procedure 2420 (including complete question wording, sample sizes, and response rates) through formal public comment or pursuant to the Washington Public Records Act (RCW 42.56).
   </div>
 </section>
 
@@ -154,28 +154,28 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
     <table>
       <thead><tr><th>District Metric / Indicator</th><th>Verified Data &amp; Trend</th><th>Primary Source</th></tr></thead>
       <tbody>
-        <tr><td><strong>Elementary Enrollment Trend (2018–2028 Projection)</strong></td><td>Projected loss of ~1,000 elementary students across 14 elementary schools (a <strong>20% dip</strong>). On <strong>November 12, 2026</strong>, the school board voted to close Carl Cozier and Columbia elementary schools beginning in the 2027–28 school year, at a projected savings of ~$2.1–2.2 million annually.</td><td><a href="https://www.bellinghamschools.org/about/facilities-plan" target="_blank" rel="noopener">BPS Facilities Plan</a>; <a href="https://www.bellinghamherald.com/latest-news/article318035155.html" target="_blank" rel="noopener">Bellingham Herald, Nov 2026</a></td></tr>
+        <tr><td><strong>Elementary Enrollment Trend (2018-2028 Projection)</strong></td><td>Projected loss of ~1,000 elementary students across 14 elementary schools (a <strong>20% dip</strong>). On <strong>November 12, 2026</strong>, the school board voted to close Carl Cozier and Columbia elementary schools beginning in the 2027-28 school year, at a projected savings of ~$2.1-2.2 million annually.</td><td><a href="https://www.bellinghamschools.org/about/facilities-plan" target="_blank" rel="noopener">BPS Facilities Plan</a>; <a href="https://www.bellinghamherald.com/latest-news/article318035155.html" target="_blank" rel="noopener">Bellingham Herald, Nov 2026</a></td></tr>
         <tr><td><strong>Total District Enrollment</strong></td><td>Roughly <strong>10,200</strong> students in 2025, down from a peak of <strong>11,497</strong> in 2019.</td><td><a href="https://www.bellinghamherald.com/latest-news/article318035155.html" target="_blank" rel="noopener">Bellingham Herald, Nov 2026</a></td></tr>
-        <tr><td><strong>Regular Attendance Rate (Pre-Pandemic Baseline)</strong></td><td><strong>84.2%</strong> of students attended regularly in 2018–19 (fewer than two absences per month).</td><td><a href="https://www.cascadiadaily.com/2025/apr/06/attendance-dropped-after-covid-19-bellingham-schools-got-creative-to-keep-kids-in-class/" target="_blank" rel="noopener">Cascadia Daily News, Apr 2025</a></td></tr>
-        <tr><td><strong>Regular Attendance Rate (2022–23)</strong></td><td><strong>65.1%</strong> regular attendance rate.</td><td><a href="https://www.cascadiadaily.com/2025/apr/06/attendance-dropped-after-covid-19-bellingham-schools-got-creative-to-keep-kids-in-class/" target="_blank" rel="noopener">Cascadia Daily News / OSPI</a></td></tr>
-        <tr><td><strong>Regular Attendance Rate (2023–24)</strong></td><td><strong>69.9%</strong> regular attendance rate, remaining well below pre-pandemic norms.</td><td><a href="https://www.cascadiadaily.com/2025/apr/06/attendance-dropped-after-covid-19-bellingham-schools-got-creative-to-keep-kids-in-class/" target="_blank" rel="noopener">Cascadia Daily News / OSPI</a></td></tr>
+        <tr><td><strong>Regular Attendance Rate (Pre-Pandemic Baseline)</strong></td><td><strong>84.2%</strong> of students attended regularly in 2018-19 (fewer than two absences per month).</td><td><a href="https://www.cascadiadaily.com/2025/apr/06/attendance-dropped-after-covid-19-bellingham-schools-got-creative-to-keep-kids-in-class/" target="_blank" rel="noopener">Cascadia Daily News, Apr 2025</a></td></tr>
+        <tr><td><strong>Regular Attendance Rate (2022-23)</strong></td><td><strong>65.1%</strong> regular attendance rate.</td><td><a href="https://www.cascadiadaily.com/2025/apr/06/attendance-dropped-after-covid-19-bellingham-schools-got-creative-to-keep-kids-in-class/" target="_blank" rel="noopener">Cascadia Daily News / OSPI</a></td></tr>
+        <tr><td><strong>Regular Attendance Rate (2023-24)</strong></td><td><strong>69.9%</strong> regular attendance rate, remaining well below pre-pandemic norms.</td><td><a href="https://www.cascadiadaily.com/2025/apr/06/attendance-dropped-after-covid-19-bellingham-schools-got-creative-to-keep-kids-in-class/" target="_blank" rel="noopener">Cascadia Daily News / OSPI</a></td></tr>
       </tbody>
     </table>
   </div>
 
   <h3>District-Wide &amp; School-by-School Assessment Results (Spring 2026 Smarter Balanced)</h3>
-  <p>All figures below are drawn from OSPI-published results for students in tested grades 3–8, reported as the share of tested students demonstrating "Consistent Grade-Level Knowledge or above" (Levels 3–4).${src("https://www.bloomylearning.com/state-tests/washington/bellingham-school-district", "OSPI data")}</p>
+  <p>All figures below are drawn from OSPI-published results for students in tested grades 3-8, reported as the share of tested students demonstrating "Consistent Grade-Level Knowledge or above" (Levels 3-4).${src("https://www.bloomylearning.com/state-tests/washington/bellingham-school-district", "OSPI data")}</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Level / School</th><th>ELA Proficient</th><th>Math Proficient</th></tr></thead>
       <tbody>
-        <tr class="highlight"><td><strong>Bellingham School District (grades 3–8)</strong></td><td><strong>53%</strong></td><td><strong>46%</strong></td></tr>
-        <tr class="group"><td colspan="3">Middle Schools (Grades 6–8)</td></tr>
+        <tr class="highlight"><td><strong>Bellingham School District (grades 3-8)</strong></td><td><strong>53%</strong></td><td><strong>46%</strong></td></tr>
+        <tr class="group"><td colspan="3">Middle Schools (Grades 6-8)</td></tr>
         <tr><td>Kulshan Middle School</td><td>63%</td><td>59%</td></tr>
         <tr><td>Fairhaven Middle School</td><td>61%</td><td>53%</td></tr>
         <tr><td>Whatcom Middle School</td><td>55%</td><td>55%</td></tr>
         <tr><td>Shuksan Middle School</td><td>48%</td><td>31%</td></tr>
-        <tr class="group"><td colspan="3">Elementary Schools (Grades 3–5)</td></tr>
+        <tr class="group"><td colspan="3">Elementary Schools (Grades 3-5)</td></tr>
         <tr><td>Columbia Elementary</td><td>76%</td><td>60%</td></tr>
         <tr><td>Geneva Elementary</td><td>65%</td><td>47%</td></tr>
         <tr><td>Silver Beach Elementary</td><td>65%</td><td>62%</td></tr>
@@ -193,10 +193,10 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
       </tbody>
     </table>
   </div>
-  <p class="note"><em>Grade-level weak spots:</em> Bellingham's largest gaps against the state are in elementary math — Grade 4 math at <strong>44%</strong> (state 50%), Grade 5 math at <strong>39%</strong> (state 43%), and Grade 3 math at <strong>49%</strong> (state 53%). Grade 10 (high school) results are published separately on the <a href="https://reportcard.ospi.k12.wa.us/ReportCard/ViewSchoolOrDistrict/100020" target="_blank" rel="noopener">OSPI Report Card</a>. OSPI distinguishes Level 3+ ("Consistent Grade-Level Knowledge / Proficient") from Level 2+ ("Foundational Grade-Level Knowledge"); figures here use the proficiency bar.</p>
+  <p class="note"><em>Grade-level weak spots:</em> Bellingham's largest gaps against the state are in elementary math: Grade 4 math at <strong>44%</strong> (state 50%), Grade 5 math at <strong>39%</strong> (state 43%), and Grade 3 math at <strong>49%</strong> (state 53%). Grade 10 (high school) results are published separately on the <a href="https://reportcard.ospi.k12.wa.us/ReportCard/ViewSchoolOrDistrict/100020" target="_blank" rel="noopener">OSPI Report Card</a>. OSPI distinguishes Level 3+ ("Consistent Grade-Level Knowledge / Proficient") from Level 2+ ("Foundational Grade-Level Knowledge"); figures here use the proficiency bar.</p>
 
-  <h3>Regional &amp; State Benchmarks (Spring 2026, Grades 3–8)</h3>
-  <p>A comparison of Bellingham's 2025–26 results against Washington State averages, top-performing districts, and neighboring Whatcom County districts provides important context:${src("https://www.bloomylearning.com/state-tests/washington", "OSPI data")}</p>
+  <h3>Regional &amp; State Benchmarks (Spring 2026, Grades 3-8)</h3>
+  <p>A comparison of Bellingham's 2025-26 results against Washington State averages, top-performing districts, and neighboring Whatcom County districts provides important context:${src("https://www.bloomylearning.com/state-tests/washington", "OSPI data")}</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>District / Benchmark</th><th>ELA Proficient</th><th>Math Proficient</th></tr></thead>
@@ -215,39 +215,39 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
   <div class="callout">
     <p><strong>Important Context &amp; Timing Caveats:</strong></p>
     <ul>
-      <li><strong>Higher Starting Baseline:</strong> Bellingham currently scores above both the Washington State average and neighboring Whatcom County peers such as Meridian and Ferndale. However, maintaining a higher baseline should not be mistaken for optimal performance—particularly when fewer than half of tested students are proficient in math (<strong>46%</strong>), and when several elementary schools sit far below state averages.</li>
+      <li><strong>Higher Starting Baseline:</strong> Bellingham currently scores above both the Washington State average and neighboring Whatcom County peers such as Meridian and Ferndale. However, maintaining a higher baseline should not be mistaken for optimal performance, particularly when fewer than half of tested students are proficient in math (<strong>46%</strong>), and when several elementary schools sit far below state averages.</li>
       <li><strong>Policy Implementation Timing:</strong> Because Procedure 2420 was published on October 16, 2025, the Spring 2026 Smarter Balanced assessments occurred only about six months into implementation. Meaningful academic impacts from removing required, graded homework typically require <strong>2 to 3+ testing cycles</strong> to appear clearly in standardized assessment trends.</li>
-      <li><strong>How to Track Going Forward:</strong> The most meaningful benchmark for evaluating Procedure 2420 will be <strong>year-over-year change</strong>—monitoring whether Bellingham's Math and ELA proficiency gains lag behind the state average and peer districts in the 2026–27 and 2027–28 testing cycles.</li>
+      <li><strong>How to Track Going Forward:</strong> The most meaningful benchmark for evaluating Procedure 2420 will be <strong>year-over-year change</strong>, monitoring whether Bellingham's Math and ELA proficiency gains lag behind the state average and peer districts in the 2026-27 and 2027-28 testing cycles.</li>
     </ul>
   </div>
 </section>
 
 <section class="section" id="research">
   <h2><span class="sec-num">4</span> What the Research Says About Homework &amp; Achievement</h2>
-  <p>The district's rationale for de-coupling homework from grades rests on equity concerns. But decades of peer-reviewed research point the other direction: structured practice is one of the most reliable levers schools have for improving achievement—especially in math, and especially for students who lack academic support at home.</p>
+  <p>The district's rationale for de-coupling homework from grades rests on equity concerns. But decades of peer-reviewed research point the other direction: structured practice is one of the most reliable levers schools have for improving achievement, especially in math and especially for students who lack academic support at home.</p>
   <ul>
-    <li><strong>Meta-analysis of ~60 studies (Cooper, Robinson &amp; Patall, 2006, <em>Review of Educational Research</em>):</strong> Found "generally consistent evidence for a positive influence of homework on achievement." Practice assignments improved scores on class tests at <em>all</em> grade levels, with effects strongest in grades 7–12. In 35 correlational studies, about 77% showed a positive homework–achievement link.${src("https://journals.sagepub.com/doi/10.3102/00346543076001001")}</li>
-    <li><strong>Eren &amp; Henderson (2011, <em>Education Finance and Policy</em>):</strong> Using nationally representative data and causal methods, found that homework assigned by teachers—particularly math homework—significantly raises standardized test scores.${src("https://doi.org/10.1162/EDFP_a_00033")}</li>
-    <li><strong>Hattie, <em>Visible Learning</em> synthesis:</strong> Estimates the effect size of homework at roughly 0.29 overall and about 0.64 in secondary school—placing structured practice among the more impactful common instructional strategies for older students.${src("https://www.visiblelearningmetax.com/influences/view/homework")}</li>
+    <li><strong>Meta-analysis of ~60 studies (Cooper, Robinson &amp; Patall, 2006, <em>Review of Educational Research</em>):</strong> Found "generally consistent evidence for a positive influence of homework on achievement." Practice assignments improved scores on class tests at <em>all</em> grade levels, with effects strongest in grades 7-12. In 35 correlational studies, about 77% showed a positive homework-achievement link.${src("https://journals.sagepub.com/doi/10.3102/00346543076001001")}</li>
+    <li><strong>Eren &amp; Henderson (2011, <em>Education Finance and Policy</em>):</strong> Using nationally representative data and causal methods, found that homework assigned by teachers, particularly math homework, significantly raises standardized test scores.${src("https://doi.org/10.1162/EDFP_a_00033")}</li>
+    <li><strong>Hattie, <em>Visible Learning</em> synthesis:</strong> Estimates the effect size of homework at roughly 0.29 overall and about 0.64 in secondary school, placing structured practice among the more impactful common instructional strategies for older students.${src("https://www.visiblelearningmetax.com/influences/view/homework")}</li>
     <li><strong>Trautwein (2007, <em>Contemporary Educational Psychology</em>):</strong> Homework completion and effort are reliably associated with better grades and test performance, independent of prior ability.${src("https://doi.org/10.1016/j.cedpsych.2006.09.004")}</li>
   </ul>
-  <p>Importantly, this research also supports <em>age-appropriate design</em>: the direct achievement effect is weakest in the earliest grades, which is why this petition asks for daily reading and foundational math practice in elementary school—not heavy written workloads—paired with structured skill practice and deadline expectations in middle and high school.</p>
+  <p>This research also supports <em>age-appropriate design</em>: the direct achievement effect is weakest in the earliest grades, which is why this petition asks for daily reading and foundational math practice in elementary school, not heavy written workloads, paired with structured skill practice and deadline expectations in middle and high school.</p>
 
   <h3>How Much Homework Is Appropriate? A Graduated Scale</h3>
-  <p>This petition does not ask for worksheets in kindergarten. Both the National Education Association and the National PTA endorse the research-backed <strong>"10-minute rule"</strong>—roughly 10 minutes of homework per night per grade level, beginning in 1st grade.${src("https://www.nea.org/nea-today/all-news-articles/if-elementary-schools-say-no-homework-what-takes-its-place")} Cooper's research independently supports the same dosing curve: effects on achievement are negligible before about 2nd grade, grow through middle school (where benefit plateaus around 60–90 minutes nightly), and are strongest in high school up to about two hours, beyond which returns diminish.${src("https://www.apa.org/monitor/2016/03/homework")}</p>
+  <p>This petition does not ask for worksheets in kindergarten. Both the National Education Association and the National PTA endorse the research-backed <strong>"10-minute rule"</strong>: roughly 10 minutes of homework per night per grade level, beginning in 1st grade.${src("https://www.nea.org/nea-today/all-news-articles/if-elementary-schools-say-no-homework-what-takes-its-place")} Cooper's research independently supports the same dosing curve: effects on achievement are negligible before about 2nd grade, grow through middle school (where benefit plateaus around 60-90 minutes nightly), and are strongest in high school up to about two hours, beyond which returns diminish.${src("https://www.apa.org/monitor/2016/03/homework")}</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>Grade Band</th><th>Research-Aligned Nightly Expectation</th></tr></thead>
       <tbody>
         <tr><td><strong>Kindergarten</strong></td><td>No written homework. Nightly shared reading / read-aloud time with a caregiver (~15 minutes), plus optional playful counting and letter practice.</td></tr>
-        <tr><td><strong>Grades 1–2</strong></td><td>~10–20 minutes: nightly reading plus brief, playful foundational practice (phonics, math facts).</td></tr>
-        <tr><td><strong>Grades 3–5</strong></td><td>~30–50 minutes: independent reading, spelling/vocabulary, and cumulative math practice; light deadline expectations introduced.</td></tr>
-        <tr><td><strong>Grades 6–8</strong></td><td>~60–90 minutes: structured skill practice across subjects with clear due dates and modest completion weight.</td></tr>
-        <tr><td><strong>Grades 9–12</strong></td><td>Up to ~2 hours (course-dependent): sustained independent work, papers, and problem sets with real deadline accountability.</td></tr>
+        <tr><td><strong>Grades 1-2</strong></td><td>~10-20 minutes: nightly reading plus brief, playful foundational practice (phonics, math facts).</td></tr>
+        <tr><td><strong>Grades 3-5</strong></td><td>~30-50 minutes: independent reading, spelling/vocabulary, and cumulative math practice; light deadline expectations introduced.</td></tr>
+        <tr><td><strong>Grades 6-8</strong></td><td>~60-90 minutes: structured skill practice across subjects with clear due dates and modest completion weight.</td></tr>
+        <tr><td><strong>Grades 9-12</strong></td><td>Up to ~2 hours (course-dependent): sustained independent work, papers, and problem sets with real deadline accountability.</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="note">This scale is deliberately conservative—it sits below what many families already provide through tutors, private schools, and enrichment programs, and well below the unstructured screen time the average American child logs each evening.</p>
+  <p class="note">This scale is deliberately conservative. It sits below what many families already provide through tutors, private schools, and enrichment programs, and well below the unstructured screen time the average American child logs each evening.</p>
   <p class="note"><em>Honesty note:</em> This research establishes that homework supports achievement; it does not by itself prove Procedure 2420 caused any specific local outcome. That is why the Requests below focus on restoring practice and tracking results over multiple testing cycles.</p>
 </section>
 
@@ -258,17 +258,17 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
     <table>
       <thead><tr><th>Indicator</th><th>Change (2019 → 2025)</th><th>Source</th></tr></thead>
       <tbody>
-        <tr><td><strong>Whatcom County public K–12 enrollment</strong></td><td>27,411 → ~25,380 students (<strong>−7.4%</strong>); Whatcom + Skagit counties combined lost ~4,000 K–12 students</td><td><a href="https://www.cascadiadaily.com/2026/dec/16/fewer-kids-are-going-to-public-school-private-homeschool-play-a-small-part/" target="_blank" rel="noopener">Cascadia Daily News, Dec 2026</a></td></tr>
+        <tr><td><strong>Whatcom County public K-12 enrollment</strong></td><td>27,411 → ~25,380 students (<strong>−7.4%</strong>); Whatcom + Skagit counties combined lost ~4,000 K-12 students</td><td><a href="https://www.cascadiadaily.com/2026/dec/16/fewer-kids-are-going-to-public-school-private-homeschool-play-a-small-part/" target="_blank" rel="noopener">Cascadia Daily News, Dec 2026</a></td></tr>
         <tr><td><strong>Whatcom County private school enrollment</strong></td><td>+<strong>~600 students (~25% increase)</strong>, to just under 3,000</td><td><a href="https://www.cascadiadaily.com/2026/dec/16/fewer-kids-are-going-to-public-school-private-homeschool-play-a-small-part/" target="_blank" rel="noopener">Cascadia Daily News, Dec 2026</a> (WA State Board of Education data)</td></tr>
         <tr><td><strong>Local private school growth</strong></td><td>Bellingham Christian: 265 → 371 &nbsp;·&nbsp; Assumption Catholic: 162 → 222 &nbsp;·&nbsp; Franklin Academy: 169 → 364</td><td><a href="https://www.cascadiadaily.com/2026/dec/16/fewer-kids-are-going-to-public-school-private-homeschool-play-a-small-part/" target="_blank" rel="noopener">Cascadia Daily News, Dec 2026</a></td></tr>
-        <tr><td><strong>Whatcom County homeschooling</strong></td><td>~200 more registered homeschoolers than pre-pandemic; 1,025 registered countywide in 2023–24, including 208 within Bellingham district boundaries</td><td><a href="https://www.cascadiadaily.com/2024/nov/16/for-whatcom-families-who-homeschool-theres-no-one-size-fits-all-approach/" target="_blank" rel="noopener">Cascadia Daily News, Nov 2024</a> / OSPI</td></tr>
-        <tr><td><strong>Washington statewide trends</strong></td><td>Private enrollment +26% and homeschooling +43% since the pandemic—among the largest increases in the nation</td><td><a href="https://m.kuow.org/stories/new-data-more-wa-students-are-enrolling-in-private-school-even-after-the-pandemic" target="_blank" rel="noopener">AP / Big Local News / Stanford (via KUOW)</a></td></tr>
+        <tr><td><strong>Whatcom County homeschooling</strong></td><td>~200 more registered homeschoolers than pre-pandemic; 1,025 registered countywide in 2023-24, including 208 within Bellingham district boundaries</td><td><a href="https://www.cascadiadaily.com/2024/nov/16/for-whatcom-families-who-homeschool-theres-no-one-size-fits-all-approach/" target="_blank" rel="noopener">Cascadia Daily News, Nov 2024</a> / OSPI</td></tr>
+        <tr><td><strong>Washington statewide trends</strong></td><td>Private enrollment +26% and homeschooling +43% since the pandemic, among the largest increases in the nation</td><td><a href="https://m.kuow.org/stories/new-data-more-wa-students-are-enrolling-in-private-school-even-after-the-pandemic" target="_blank" rel="noopener">AP / Big Local News / Stanford (via KUOW)</a></td></tr>
       </tbody>
     </table>
   </div>
-  <p>Some families who make the switch discover the expectation gap only at the admissions door: private school entrance exams (such as the ISEE used by independent schools for elementary admission) routinely test skills—fluent arithmetic, multi-step word problems, sustained reading comprehension—at a level beyond what local students are held accountable for under current grading practices.</p>
+  <p>Some families who make the switch discover the expectation gap only at the admissions door: private school entrance exams (such as the ISEE used by independent schools for elementary admission) routinely test skills (fluent arithmetic, multi-step word problems, sustained reading comprehension) at a level beyond what local students are held accountable for under current grading practices.</p>
   <div class="callout">
-    <p><strong>Why this matters:</strong> Every family that leaves for a private school or homeschool represents lost enrollment funding—and often, lost confidence. The district's own demographer has noted that private enrollment in Bellingham "is higher than it was prior to the start of the pandemic." Restoring visible academic rigor and accountability is one of the most direct ways the district can rebuild that confidence.</p>
+    <p><strong>Why this matters:</strong> Every family that leaves for a private school or homeschool represents lost enrollment funding, and often lost confidence. The district's own demographer has noted that private enrollment in Bellingham "is higher than it was prior to the start of the pandemic." Restoring visible academic rigor and accountability is one of the most direct ways the district can rebuild that confidence.</p>
   </div>
 </section>
 
@@ -278,11 +278,11 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
   <div class="impact-grid">
     <div class="impact-card">
       <h4>Skill Retention &amp; Mathematics Fluency</h4>
-      <p>Cumulative disciplines—such as mathematics, world languages, and expository writing—depend on spaced repetition and independent problem-solving. Fewer than half of tested students meeting state math proficiency benchmarks underscores the urgent need for consistent skill reinforcement beyond limited classroom minutes.</p>
+      <p>Cumulative disciplines such as mathematics, world languages, and expository writing depend on spaced repetition and independent problem-solving. Fewer than half of tested students meeting state math proficiency benchmarks underscores the need for consistent skill reinforcement beyond limited classroom minutes.</p>
     </div>
     <div class="impact-card">
       <h4>Executive Functioning &amp; Post-Secondary Readiness</h4>
-      <p>In every profession and every college course, work product matters: deliverables are judged, deadlines count, and effort factors into outcomes. Homework is a student's earliest model of that reality. Eliminating deadlines, late-work consequences, and practice expectations leaves students unprepared for AP and IB coursework, college classes, skilled trades, and modern workplaces—none of which offer unlimited retakes.</p>
+      <p>In every profession and every college course, work product matters: deliverables are judged, deadlines count, and effort factors into outcomes. Homework is a student's earliest model of that reality. Eliminating deadlines, late-work consequences, and practice expectations leaves students unprepared for AP and IB coursework, college classes, skilled trades, and modern workplaces, none of which offer unlimited retakes.</p>
     </div>
     <div class="impact-card">
       <h4>Equity Backfire</h4>
@@ -290,7 +290,7 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
     </div>
     <div class="impact-card">
       <h4>Parent Visibility &amp; Early Intervention</h4>
-      <p>Regular, meaningful homework provides parents and guardians with a clear, timely window into what their child is learning and whether they are struggling—allowing families to intervene early, well before a high-stakes summative exam occurs.</p>
+      <p>Regular, meaningful homework provides parents and guardians with a clear, timely window into what their child is learning and whether they are struggling, allowing families to intervene early, well before a high-stakes summative exam occurs.</p>
     </div>
   </div>
 </section>
@@ -299,7 +299,7 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
   <h2><span class="sec-num">7</span> Our Specific Requests to the Board</h2>
   <p>We respectfully urge the Bellingham Public Schools Board of Directors to take the following four actions:</p>
   <ol class="requests">
-    <li><strong>Revise Procedure 2420:</strong> Amend the procedure to restore clear homework guidelines on a graduated scale—nightly shared reading (no written homework) in kindergarten, roughly 10 minutes per night per grade level through elementary school (per the NEA/PTA-endorsed "10-minute rule"), and structured skill practice with clear deadline expectations in middle and high school.</li>
+    <li><strong>Revise Procedure 2420:</strong> Amend the procedure to restore clear homework guidelines on a graduated scale: nightly shared reading (no written homework) in kindergarten, roughly 10 minutes per night per grade level through elementary school (per the NEA/PTA-endorsed "10-minute rule"), and structured skill practice with clear deadline expectations in middle and high school.</li>
     <li><strong>Restore Accountability for Practice &amp; Timeliness:</strong> Permit educators to assign modest, clearly capped grade weight to the completion and timely submission of formative homework and practice alongside summative assessments.</li>
     <li><strong>Publish Transparency Data:</strong> Publicly release any parent, student, or staff survey results used to justify Procedure 2420, together with longitudinal district Math and ELA assessment trends prior to and following policy implementation.</li>
     <li><strong>Convene a Balanced Parent-Teacher Task Force:</strong> Establish a representative task force comprising parents, guardians, and educators across elementary, middle, and high schools to recommend practical, transparent homework and grading guidelines ahead of the upcoming school year.</li>
@@ -337,7 +337,7 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
       <div class="field">
         <label for="zip">ZIP Code</label>
         <input type="text" id="zip" name="zip" inputmode="numeric" maxlength="10" placeholder="98225">
-        <p class="hint">Optional — helps confirm local residency.</p>
+        <p class="hint">Optional; helps confirm local residency.</p>
       </div>
     </div>
     <div class="field">
@@ -352,7 +352,7 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
     <div class="consent-box">
       <label class="checkbox">
         <input type="checkbox" id="consent_petition" name="consent_petition" required>
-        <span>By checking this box and submitting this form, I affirm my support for restoring meaningful K–12 homework, structured academic practice, and student accountability standards in Bellingham Public Schools. <span class="req">*</span></span>
+        <span>By checking this box and submitting this form, I affirm my support for restoring meaningful K-12 homework, structured academic practice, and student accountability standards in Bellingham Public Schools. <span class="req">*</span></span>
       </label>
       <label class="checkbox">
         <input type="checkbox" id="consent_esign" name="consent_esign" required>
@@ -374,7 +374,7 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
     <h3>Thank you for signing!</h3>
     <p>Your signature has been recorded as <code id="sig-as"></code> with a timestamp and audit record. Please share this petition with other Bellingham families.</p>
     <div class="signature-counter inline">
-      <span class="counter-number" id="sig-count-2">&mdash;</span>
+      <span class="counter-number" id="sig-count-2">&hellip;</span>
       <span class="counter-label">total signatures</span>
     </div>
   </div>
@@ -479,7 +479,7 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
         msg.className = 'form-msg error';
       }
     }).catch(function () {
-      msg.textContent = 'Network error — please try again.';
+      msg.textContent = 'Network error. Please try again.';
       msg.className = 'form-msg error';
     }).finally(function () {
       btn.disabled = false;
@@ -498,7 +498,7 @@ export function renderSharePage(turnstileEnabled: boolean, turnstileSiteKey: str
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Share Your Story — Bellingham Public Schools Petition</title>
+<title>Share Your Story - Bellingham Public Schools Petition</title>
 <meta name="description" content="Share how homework and grading changes in Bellingham Public Schools have affected your family. Submissions are reviewed before publication.">
 <link rel="stylesheet" href="/styles.css">
 ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : ''}
@@ -538,12 +538,12 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
     <div class="field">
       <label class="checkbox">
         <input type="checkbox" id="tanonymous" name="tanonymous">
-        <span><strong>Publish anonymously</strong> — your testimonial will be shown under "Anonymous" instead of your name.</span>
+        <span><strong>Publish anonymously</strong>; your testimonial will be shown under "Anonymous" instead of your name.</span>
       </label>
     </div>
     <div class="field">
       <label for="ttext">Your Experience <span class="req">*</span></label>
-      <textarea id="ttext" name="ttext" rows="6" required minlength="20" maxlength="2000" placeholder="e.g., how homework or grading changes have affected your child's learning, confidence, or readiness (20–2,000 characters)"></textarea>
+      <textarea id="ttext" name="ttext" rows="6" required minlength="20" maxlength="2000" placeholder="e.g., how homework or grading changes have affected your child's learning, confidence, or readiness (20-2,000 characters)"></textarea>
     </div>
     <div class="field">
       <label for="temail">Email (optional, never published)</label>
@@ -600,7 +600,7 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
         tmsg.className = 'form-msg error';
       }
     }).catch(function () {
-      tmsg.textContent = 'Network error — please try again.';
+      tmsg.textContent = 'Network error. Please try again.';
       tmsg.className = 'form-msg error';
     }).finally(function () {
       tbtn.disabled = false;
