@@ -76,6 +76,7 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
   </div>
 </header>
 
+<div class="layout">
 <main>
 <section class="section" id="petition">
   <h2><span class="sec-num">1</span> Petition Statement &amp; Call to Action</h2>
@@ -367,6 +368,21 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
   </div>
 </section>
 </main>
+<aside class="sidebar">
+  <div class="sidebar-card">
+    <h3>Related Petitions</h3>
+    <ul class="related-links">
+      <li>
+        <a href="https://www.change.org/p/vote-of-no-confidence-in-bellingham-public-schools-superintendent-greg-baker" target="_blank" rel="noopener">
+          Vote of No Confidence in BPS Superintendent Greg Baker
+          <span class="src">change.org</span>
+        </a>
+      </li>
+    </ul>
+    <p class="sidebar-note">Community petitions run independently of this site.</p>
+  </div>
+</aside>
+</div>
 
 <footer class="footer">
   <p>This is an independent community petition. It is not affiliated with, endorsed by, or produced by Bellingham Public Schools.</p>
