@@ -92,8 +92,8 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
     <h1>Restore Meaningful K–12 Homework and Accountability Standards</h1>
     <p class="hero-sub">A petition to the Bellingham Public Schools Board of Directors and Superintendent Dr.&nbsp;Greg Baker to revisit and revise Procedure&nbsp;2420 — Grading and Progress Reports.</p>
     <div class="hero-actions">
-      <a href="#sign" class="btn btn-primary">Sign the Petition</a>
       <a href="#petition" class="btn btn-ghost">Read the Full Petition</a>
+      <a href="#sign" class="btn btn-primary">Sign the Petition</a>
     </div>
     <div class="signature-counter">
       <span class="counter-number" id="sig-count">&mdash;</span>
@@ -103,14 +103,26 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
 </header>
 
 <div class="layout">
+<nav class="section-nav" aria-label="Petition sections">
+  <p class="section-nav-title">In this petition</p>
+  <a href="#petition"><span>01</span>Petition</a>
+  <a href="#background"><span>02</span>Background</a>
+  <a href="#data"><span>03</span>Data</a>
+  <a href="#research"><span>04</span>Research</a>
+  <a href="#enrollment"><span>05</span>Enrollment</a>
+  <a href="#impacts"><span>06</span>Impacts</a>
+  <a href="#requests"><span>07</span>Requests</a>
+  <a href="#sign"><span>08</span>Sign</a>
+  <a href="#top" class="section-nav-top">Back to top</a>
+</nav>
 <main>
 <section class="section" id="petition">
   <h2><span class="sec-num">1</span> Petition Statement &amp; Call to Action</h2>
-  <p>We, the undersigned parents, guardians, and community members of Bellingham Public Schools (BPS), respectfully petition the Board of Directors and Superintendent Dr. Greg Baker to revisit and revise Bellingham Public Schools <a href="https://www.bellinghamschools.org/school-board/policies-procedures/policy-details/~board/policies-procedures/post/2420-procedure-grading-and-progress-reports" target="_blank" rel="noopener">Procedure 2420 – Grading and Progress Reports</a>. Specifically, we urge the district to restore structured, grade-level-appropriate, required homework alongside meaningful accountability for student practice, task completion, and timeliness across grades K–12.</p>
+  <p>We, the undersigned parents, guardians, and community members of Bellingham Public Schools (BPS), respectfully petition the Board of Directors and Superintendent Dr. Greg Baker to revisit and revise Bellingham Public Schools <a href="https://www.bellinghamschools.org/school-board/policies-procedures/policy-details/~board/policies-procedures/post/2420-procedure-grading-and-progress-reports" target="_blank" rel="noopener">Procedure 2420 – Grading and Progress Reports</a>. Specifically, we urge the district to restore structured, required homework scaled gradually by grade—from nightly shared reading in kindergarten to substantial coursework in high school—alongside meaningful accountability for student practice, task completion, and timeliness across grades K–12.</p>
   <p>Eliminating graded and required homework—while removing behavioral accountability for effort, completion, and deadlines—places students at risk of long-term academic setbacks. Without regular independent practice and clear expectations for responsibility, students lose vital opportunities to build the study habits, self-discipline, and foundational mastery required for higher education, career readiness, and civic life. Furthermore, shifting away from rigorous, transparent academic standards erodes community confidence in our public schools at a critical moment for the district.</p>
 </section>
 
-<section class="section">
+<section class="section" id="background">
   <h2><span class="sec-num">2</span> Background: What the Policy Says &amp; Why the District Adopted It</h2>
   <p>Under <a href="https://www.bellinghamschools.org/school-board/policies-procedures/policy-details/~board/policies-procedures/post/2420-procedure-grading-and-progress-reports" target="_blank" rel="noopener">Procedure 2420 (updated October 16, 2025)</a>, Bellingham Public Schools instituted sweeping changes to how student work is evaluated and reported:</p>
   <ul>
@@ -210,7 +222,7 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="research">
   <h2><span class="sec-num">4</span> What the Research Says About Homework &amp; Achievement</h2>
   <p>The district's rationale for de-coupling homework from grades rests on equity concerns. But decades of peer-reviewed research point the other direction: structured practice is one of the most reliable levers schools have for improving achievement—especially in math, and especially for students who lack academic support at home.</p>
   <ul>
@@ -220,10 +232,26 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
     <li><strong>Trautwein (2007, <em>Contemporary Educational Psychology</em>):</strong> Homework completion and effort are reliably associated with better grades and test performance, independent of prior ability.${src("https://doi.org/10.1016/j.cedpsych.2006.09.004")}</li>
   </ul>
   <p>Importantly, this research also supports <em>age-appropriate design</em>: the direct achievement effect is weakest in the earliest grades, which is why this petition asks for daily reading and foundational math practice in elementary school—not heavy written workloads—paired with structured skill practice and deadline expectations in middle and high school.</p>
+
+  <h3>How Much Homework Is Appropriate? A Graduated Scale</h3>
+  <p>This petition does not ask for worksheets in kindergarten. Both the National Education Association and the National PTA endorse the research-backed <strong>"10-minute rule"</strong>—roughly 10 minutes of homework per night per grade level, beginning in 1st grade.${src("https://www.nea.org/nea-today/all-news-articles/if-elementary-schools-say-no-homework-what-takes-its-place")} Cooper's research independently supports the same dosing curve: effects on achievement are negligible before about 2nd grade, grow through middle school (where benefit plateaus around 60–90 minutes nightly), and are strongest in high school up to about two hours, beyond which returns diminish.${src("https://www.apa.org/monitor/2016/03/homework")}</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Grade Band</th><th>Research-Aligned Nightly Expectation</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Kindergarten</strong></td><td>No written homework. Nightly shared reading / read-aloud time with a caregiver (~15 minutes), plus optional playful counting and letter practice.</td></tr>
+        <tr><td><strong>Grades 1–2</strong></td><td>~10–20 minutes: nightly reading plus brief, playful foundational practice (phonics, math facts).</td></tr>
+        <tr><td><strong>Grades 3–5</strong></td><td>~30–50 minutes: independent reading, spelling/vocabulary, and cumulative math practice; light deadline expectations introduced.</td></tr>
+        <tr><td><strong>Grades 6–8</strong></td><td>~60–90 minutes: structured skill practice across subjects with clear due dates and modest completion weight.</td></tr>
+        <tr><td><strong>Grades 9–12</strong></td><td>Up to ~2 hours (course-dependent): sustained independent work, papers, and problem sets with real deadline accountability.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">This scale is deliberately conservative—it sits below what many families already provide through tutors, private schools, and enrichment programs, and well below the unstructured screen time the average American child logs each evening.</p>
   <p class="note"><em>Honesty note:</em> This research establishes that homework supports achievement; it does not by itself prove Procedure 2420 caused any specific local outcome. That is why the Requests below focus on restoring practice and tracking results over multiple testing cycles.</p>
 </section>
 
-<section class="section">
+<section class="section" id="enrollment">
   <h2><span class="sec-num">5</span> Enrollment Decline &amp; the Rise of Alternatives in Whatcom County</h2>
   <p>Bellingham families are voting with their feet. While the district rightly points to falling birth rates and housing costs as drivers, local reporting shows families are also actively choosing private schools, homeschooling, and partnership programs at accelerating rates.</p>
   <div class="table-wrap">
@@ -244,7 +272,7 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="impacts">
   <h2><span class="sec-num">6</span> Broader Impacts of Eliminating Required Homework</h2>
   <p>Removing structured homework and formative accountability affects students across every grade level in four critical ways:</p>
   <div class="impact-grid">
@@ -271,7 +299,7 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
   <h2><span class="sec-num">7</span> Our Specific Requests to the Board</h2>
   <p>We respectfully urge the Bellingham Public Schools Board of Directors to take the following four actions:</p>
   <ol class="requests">
-    <li><strong>Revise Procedure 2420:</strong> Amend the procedure to restore clear, age-appropriate homework guidelines across grades K–12—including daily reading and foundational math practice in elementary school, and structured skill practice with clear deadline expectations in middle and high school.</li>
+    <li><strong>Revise Procedure 2420:</strong> Amend the procedure to restore clear homework guidelines on a graduated scale—nightly shared reading (no written homework) in kindergarten, roughly 10 minutes per night per grade level through elementary school (per the NEA/PTA-endorsed "10-minute rule"), and structured skill practice with clear deadline expectations in middle and high school.</li>
     <li><strong>Restore Accountability for Practice &amp; Timeliness:</strong> Permit educators to assign modest, clearly capped grade weight to the completion and timely submission of formative homework and practice alongside summative assessments.</li>
     <li><strong>Publish Transparency Data:</strong> Publicly release any parent, student, or staff survey results used to justify Procedure 2420, together with longitudinal district Math and ELA assessment trends prior to and following policy implementation.</li>
     <li><strong>Convene a Balanced Parent-Teacher Task Force:</strong> Establish a representative task force comprising parents, guardians, and educators across elementary, middle, and high schools to recommend practical, transparent homework and grading guidelines ahead of the upcoming school year.</li>
@@ -374,6 +402,8 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
 </aside>
 </div>
 
+<a href="#top" class="back-to-top" aria-label="Back to top">&uarr;</a>
+
 <footer class="footer">
   <p>This is an independent community petition. It is not affiliated with, endorsed by, or produced by Bellingham Public Schools.</p>
   <p>Signature records (name, email, timestamp, and consent record) are retained securely and provided to the Bellingham Public Schools Board of Directors upon petition submission. Email addresses are never published. Testimonials are reviewed by the petition organizers before publication; anonymous submissions are never publicly attributed.</p>
@@ -384,6 +414,29 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
 
 <script>
 (function () {
+  var topLink = document.querySelector('.back-to-top');
+  function updateTopLink() {
+    topLink.classList.toggle('is-visible', window.scrollY > 500);
+  }
+  updateTopLink();
+  window.addEventListener('scroll', updateTopLink, { passive: true });
+
+  var navLinks = document.querySelectorAll('.section-nav a[href^="#"]');
+  var sections = document.querySelectorAll('main .section[id]');
+  if ('IntersectionObserver' in window && navLinks.length && sections.length) {
+    var setActive = function (id) {
+      navLinks.forEach(function (link) {
+        link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+      });
+    };
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) setActive(entry.target.id);
+      });
+    }, { rootMargin: '-35% 0px -55% 0px' });
+    sections.forEach(function (section) { observer.observe(section); });
+  }
+
   var countEl = document.getElementById('sig-count');
   function refreshCount() {
     fetch('/api/count').then(function (r) { return r.json(); }).then(function (d) {

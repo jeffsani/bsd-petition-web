@@ -46,14 +46,18 @@ a:hover { color: var(--accent-2); }
 
 /* Hero */
 .hero {
+  min-height: calc(100vh - 3.3rem);
+  min-height: calc(100svh - 3.3rem);
+  display: flex;
+  align-items: center;
   background:
     linear-gradient(180deg, rgba(15,42,74,0.80) 0%, rgba(15,42,74,0.76) 55%, rgba(15,42,74,0.94) 100%),
     url('/images/hero-school.jpg') center 35%/cover no-repeat;
   color: #fff;
-  padding: 6.5rem 1.5rem 5.5rem;
+  padding: 5rem 1.5rem 4rem;
   text-align: center;
 }
-.hero-inner { max-width: 780px; margin: 0 auto; }
+.hero-inner { width: 100%; max-width: 780px; margin: 0 auto; }
 .hero-kicker {
   text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.8rem;
   color: #f5c07a; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -215,11 +219,40 @@ ol.requests li { margin-bottom: 1rem; }
 }
 .voice-meta { display: block; font-weight: 400; color: var(--muted); font-size: 0.8rem; }
 
-/* Sidebar layout */
+/* Page layout and section navigation */
 .layout {
-  max-width: 1200px; margin: 0 auto;
-  display: grid; grid-template-columns: minmax(0, 1fr) 300px;
+  max-width: 1400px; margin: 0 auto;
+  display: grid; grid-template-columns: 190px minmax(0, 1fr) 300px;
   gap: 2rem; align-items: start;
+}
+main { min-width: 0; }
+.section-nav {
+  position: sticky; top: 4.5rem;
+  padding: 5rem 0 1rem 1.5rem;
+  font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+.section-nav-title {
+  margin-bottom: 0.7rem; color: var(--muted);
+  font-size: 0.76rem; font-weight: 700;
+  letter-spacing: 0.09em; text-transform: uppercase;
+}
+.section-nav a {
+  display: flex; align-items: center; gap: 0.65rem;
+  padding: 0.48rem 0.65rem; margin-bottom: 0.25rem;
+  border-radius: 8px; color: var(--muted);
+  font-size: 0.88rem; font-weight: 600; text-decoration: none;
+}
+.section-nav a span {
+  min-width: 1.75rem; color: #8b94a3;
+  font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em;
+}
+.section-nav a:hover, .section-nav a:focus-visible, .section-nav a.active {
+  background: #eef2f7; color: var(--navy);
+}
+.section-nav a.active span { color: var(--accent-2); }
+.section-nav-top {
+  margin-top: 0.9rem !important; border-top: 1px solid var(--border);
+  border-radius: 0 !important; font-size: 0.8rem !important;
 }
 .sidebar { padding-top: 5rem; position: sticky; top: 4rem; }
 .sidebar-card {
@@ -257,8 +290,35 @@ ol.requests li { margin-bottom: 1rem; }
 .sidebar-cta { display: block; text-align: center; font-size: 0.9rem; padding: 0.65rem 1rem; }
 .sidebar-cta:hover { color: #fff; }
 
-@media (max-width: 960px) {
+/* Floating return to top */
+.back-to-top {
+  position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 60;
+  display: flex; align-items: center; justify-content: center;
+  width: 2.8rem; height: 2.8rem; border-radius: 50%;
+  background: var(--navy); color: #fff; text-decoration: none;
+  font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 1.3rem; font-weight: 700; line-height: 1;
+  box-shadow: 0 4px 14px rgba(15,42,74,0.28);
+  opacity: 0; visibility: hidden; transform: translateY(0.5rem);
+  transition: opacity .18s ease, transform .18s ease, visibility .18s;
+}
+.back-to-top.is-visible { opacity: 1; visibility: visible; transform: translateY(0); }
+.back-to-top:hover, .back-to-top:focus-visible { background: var(--accent-2); color: #fff; }
+
+@media (max-width: 1120px) {
+  .layout { grid-template-columns: 180px minmax(0, 1fr); }
+  .sidebar { grid-column: 2; position: static; padding: 0 1.5rem 2rem 0; }
+}
+
+@media (max-width: 800px) {
   .layout { grid-template-columns: 1fr; }
-  .sidebar { position: static; padding: 0 1.5rem 2rem; }
+  .section-nav {
+    position: static; display: flex; flex-wrap: wrap; gap: 0.35rem;
+    padding: 1.25rem 1rem 0;
+  }
+  .section-nav-title { width: 100%; margin-bottom: 0.2rem; }
+  .section-nav a { padding: 0.45rem 0.6rem; margin: 0; background: #fff; border: 1px solid var(--border); }
+  .section-nav-top { border-top: 1px solid var(--border) !important; }
+  .sidebar { grid-column: auto; padding: 0 1.5rem 2rem; }
 }
 `;
