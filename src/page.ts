@@ -422,6 +422,7 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
   <p>This is an independent community petition. It is not affiliated with, endorsed by, or produced by Bellingham Public Schools.</p>
   <p>Signature records (name, email, timestamp, and consent record) are retained securely and provided to the Bellingham Public Schools Board of Directors upon petition submission. Email addresses are never published. Testimonials are reviewed by the petition organizers before publication; anonymous submissions are never publicly attributed.</p>
   <p class="legal">Electronic signatures on this petition are collected under the federal ESIGN Act and Washington's Uniform Electronic Transactions Act (RCW 1.80). Acceptance of electronic signatures for school board petitions remains subject to district policy.</p>
+  <p class="legal">Data and statistics on this page are compiled from the cited public sources, are believed accurate as of the dates shown, and are provided for informational purposes only without warranty of any kind. Nothing on this site constitutes legal advice. References to Bellingham Public Schools, its policies, and its personnel are nominative and made for the purpose of public commentary and petitioning under the First Amendment and Article I, Section 5 of the Washington Constitution.</p>
   <p class="legal">Hero photo by <a href="https://unsplash.com/@cdc" target="_blank" rel="noopener" style="color:#b8c6d9;">CDC</a> on Unsplash.</p>
 </footer>
 
