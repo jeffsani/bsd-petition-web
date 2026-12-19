@@ -297,6 +297,12 @@ main { min-width: 0; }
 .sidebar-cta { display: block; text-align: center; font-size: 0.9rem; padding: 0.65rem 1rem; }
 .sidebar-cta:hover { color: #fff; }
 
+/* Community voices bottom section */
+.voices-grid {
+  display: grid; gap: 1rem; margin-top: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
 /* Floating return to top */
 .back-to-top {
   position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 60;

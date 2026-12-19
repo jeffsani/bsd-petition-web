@@ -32,11 +32,11 @@ function renderTestimonialCard(t: PublicTestimonial, hidden = false): string {
 </figure>`;
 }
 
-function renderTestimonials(testimonials: PublicTestimonial[]): string {
+function renderTestimonials(testimonials: PublicTestimonial[], panelClass = "voices-panel"): string {
   if (testimonials.length === 0) {
     return `<p class="sidebar-note">No stories published yet. Be the first to share your family's experience.</p>`;
   }
-  return `<div class="voices-panel">${testimonials
+  return `<div class="${panelClass}">${testimonials
     .map((t) => renderTestimonialCard(t))
     .join("\n")}</div>`;
 }
@@ -114,6 +114,7 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
   <a href="#impacts"><span>06</span>Impacts</a>
   <a href="#requests"><span>07</span>Requests</a>
   <a href="#sign"><span>08</span>Sign</a>
+  <a href="#voices"><span>09</span>Voices</a>
   <a href="#top" class="section-nav-top">Back to top</a>
 </nav>
 <div class="sidebar-card left-related">
@@ -394,6 +395,13 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
     </div>
   </div>
 </section>
+
+<section class="section" id="voices">
+  <h2><span class="sec-num">9</span> Community Voices</h2>
+  <p>Comments and stories from Bellingham parents, educators, and students. Submissions are reviewed by petition organizers before publication; you may post your name or remain anonymous.</p>
+  ${renderTestimonials(testimonials, "voices-grid")}
+  <p style="margin-top:1.2rem"><a class="btn btn-primary" href="/share">Share Your Story</a></p>
+</section>
 </main>
 <aside class="sidebar">
   <div class="sidebar-card">
@@ -405,12 +413,7 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
       <li><a id="share-sms">Share by Text</a></li>
       <li><button type="button" id="share-copy" class="share-copy">Copy petition link</button></li>
     </ul>
-    <p class="sidebar-note">Want to discuss? Join the conversation on the <a href="https://www.change.org/p/vote-of-no-confidence-in-bellingham-public-schools-superintendent-greg-baker" target="_blank" rel="noopener">related change.org petition</a>.</p>
-  </div>
-  <div class="sidebar-card" id="voices">
-    <h3>Community Voices</h3>
-    ${renderTestimonials(testimonials)}
-    <a class="btn btn-primary sidebar-cta" href="/share">Share Your Story</a>
+    <p class="sidebar-note">Read what neighbors are saying in <a href="#voices">Community Voices</a> below.</p>
   </div>
   ${renderNews(news)}
 </aside>
@@ -437,7 +440,7 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
   var x = document.getElementById('share-x');
   if (x) x.href = 'https://twitter.com/intent/tweet?url=' + enc(pageUrl) + '&text=' + enc('Restore meaningful homework and accountability in Bellingham Public Schools — sign the petition');
   var em = document.getElementById('share-email');
-  if (em) em.href = 'mailto:?subject=' + enc('Bellingham schools homework petition') + '&body=' + enc('I thought you might want to see this community petition on restoring meaningful homework in Bellingham Public Schools:\n\n' + pageUrl);
+  if (em) em.href = 'mailto:?subject=' + enc('Bellingham schools homework petition') + '&body=' + enc('I thought you might want to see this community petition on restoring meaningful homework in Bellingham Public Schools:\\n\\n' + pageUrl);
   var sms = document.getElementById('share-sms');
   if (sms) sms.href = 'sms:?&body=' + enc(shareText + ' ' + pageUrl);
   var copyBtn = document.getElementById('share-copy');
