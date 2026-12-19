@@ -1,13 +1,14 @@
 import { Hono, type Context } from "hono";
-import { renderPage, renderSharePage } from "./page";
+import { renderPage, renderSharePage, renderConfirmPage } from "./page";
 import { getNews } from "./news";
 import { renderAdmin } from "./admin";
 import styles from "./styles";
-import { getLocale, translate } from "./i18n";
+import { getLocale, translate, type Locale } from "./i18n";
 import {
   validateSignInput,
   emailKey,
   toCsv,
+  parseEmailList,
   validateTestimonialInput,
   testimonialDisplayName,
   type SignatureRecord,
@@ -17,10 +18,12 @@ import {
 type Env = {
   Bindings: {
     SIGNATURES: KVNamespace;
+    EMAIL: SendEmail;
     ADMIN_KEY?: string;
     TURNSTILE_ENABLED?: string;
     TURNSTILE_SITE_KEY?: string;
     TURNSTILE_SECRET_KEY?: string;
+    EMAIL_FROM?: string;
     ACCESS_TEAM_DOMAIN?: string;
     ACCESS_AUD?: string;
   };
@@ -212,6 +215,10 @@ app.use("*", async (c, next) => {
   return adminApp.fetch(c.req.raw, c.env, c.executionCtx);
 });
 
+function isMobileUa(ua: string): boolean {
+  return /Mobi|Android|iPhone|iPad|iPod|webOS|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+}
+
 app.get("/", async (c) => {
   const [approved, news] = await Promise.all([
     listTestimonials(c.env.SIGNATURES, "approved"),
@@ -229,7 +236,8 @@ app.get("/", async (c) => {
         submittedAt: t.submittedAt,
       })),
       news,
-      getLocale(c.req.query("lang"))
+      getLocale(c.req.query("lang")),
+      isMobileUa(c.req.header("user-agent") ?? "")
     )
   );
 });
@@ -271,6 +279,57 @@ async function verifyTurnstile(env: Env["Bindings"], token: string, ip: string):
   return data.success === true;
 }
 
+/* ---------------- Email sending (Cloudflare Email Service) ---------------- */
+
+async function sendEmail(
+  env: Env["Bindings"],
+  msg: { to: string; subject: string; text: string; html?: string }
+): Promise<boolean> {
+  try {
+    await env.EMAIL.send({
+      from: env.EMAIL_FROM ?? "noreply@bellinghampetitions.org",
+      to: msg.to,
+      subject: msg.subject,
+      text: msg.text,
+      html: msg.html,
+    });
+    return true;
+  } catch (e) {
+    console.error("Email send failed", { to: msg.to, error: String(e) });
+    return false;
+  }
+}
+
+const CONFIRM_TTL = 60 * 60 * 24 * 7; // 7 days to click the confirmation link
+
+function confirmationEmail(locale: Locale, confirmUrl: string): { subject: string; text: string; html: string } {
+  const t = (en: string, es: string) => translate(locale, en, es);
+  const subject = t("Confirm your petition signature", "Confirme su firma de la petición");
+  const text = t(
+    `Thank you for signing the Bellingham Public Schools homework petition.\n\nPlease confirm your signature by clicking this link:\n\n${confirmUrl}\n\nIf you did not sign this petition, you can ignore this email — your signature will not be counted.`,
+    `Gracias por firmar la petición sobre tareas de Bellingham Public Schools.\n\nConfirme su firma haciendo clic en este enlace:\n\n${confirmUrl}\n\nSi usted no firmó esta petición, puede ignorar este correo — su firma no será contada.`
+  );
+  const html = `<p>${t("Thank you for signing the Bellingham Public Schools homework petition.", "Gracias por firmar la petición sobre tareas de Bellingham Public Schools.")}</p>
+<p><a href="${confirmUrl}">${t("Confirm my signature", "Confirmar mi firma")}</a></p>
+<p style="color:#666;font-size:0.9em">${t("If you did not sign this petition, you can ignore this email — your signature will not be counted.", "Si usted no firmó esta petición, puede ignorar este correo — su firma no será contada.")}</p>`;
+  return { subject, text, html };
+}
+
+async function issueConfirmation(
+  c: Context<Env>,
+  sigKey: string,
+  email: string,
+  locale: Locale
+): Promise<void> {
+  const token = crypto.randomUUID();
+  await c.env.SIGNATURES.put(`cfm:${token}`, sigKey, { expirationTtl: CONFIRM_TTL });
+  const origin = new URL(c.req.url).origin;
+  const confirmUrl = `${origin}/confirm?token=${token}&lang=${locale}`;
+  const msg = confirmationEmail(locale, confirmUrl);
+  const ok = await sendEmail(c.env, { to: email, ...msg });
+  if (!ok) console.error("Confirmation email failed", { email });
+}
+
 app.post("/api/sign", async (c) => {
   const locale = getLocale(c.req.query("lang"));
   const t = (en: string, es: string) => translate(locale, en, es);
@@ -308,27 +367,140 @@ app.post("/api/sign", async (c) => {
   if (error || !record) return c.json({ error: error ?? t("Invalid submission.", "Envío inválido.") }, 400);
 
   const key = await emailKey(record.email);
-  const existing = await c.env.SIGNATURES.get(key);
-  if (existing) {
-    return c.json(
-      { error: t("This email address has already signed the petition. Each person may sign once.", "Este correo electrónico ya ha firmado la petición. Cada persona puede firmar una sola vez.") },
-      409
-    );
+  const existingRaw = await c.env.SIGNATURES.get(key);
+  if (existingRaw) {
+    try {
+      const existing = JSON.parse(existingRaw) as SignatureRecord;
+      if (existing.status === "confirmed") {
+        return c.json(
+          { error: t("This email address has already signed the petition. Each person may sign once.", "Este correo electrónico ya ha firmado la petición. Cada persona puede firmar una sola vez.") },
+          409
+        );
+      }
+    } catch {
+      // malformed record — treat as new
+    }
+    // Pending (or malformed): overwrite with the new submission and resend.
+    const full: SignatureRecord = {
+      ...record,
+      signedAt: new Date().toISOString(),
+      status: "pending",
+      ip,
+      userAgent: ua,
+    };
+    await c.env.SIGNATURES.put(key, JSON.stringify(full));
+    await issueConfirmation(c, key, full.email, record.consentLanguage ?? locale);
+    return c.json({
+      ok: true,
+      resend: true,
+      signature: full.signature,
+      message: t("You previously submitted a signature that was not confirmed. A new confirmation email is on its way — please check your inbox.", "Ya había enviado una firma que no fue confirmada. Le hemos enviado un nuevo correo de confirmación — revise su bandeja de entrada."),
+    });
   }
 
   const full: SignatureRecord = {
     ...record,
     signedAt: new Date().toISOString(),
+    status: "pending",
     ip,
     userAgent: ua,
   };
 
   await c.env.SIGNATURES.put(key, JSON.stringify(full));
-
-  const current = parseInt((await c.env.SIGNATURES.get(COUNT_KEY)) ?? "0", 10) || 0;
-  await c.env.SIGNATURES.put(COUNT_KEY, String(current + 1));
+  await issueConfirmation(c, key, full.email, record.consentLanguage ?? locale);
 
   return c.json({ ok: true, signature: full.signature });
+});
+
+// Email confirmation link: marks a pending signature confirmed and counts it.
+app.get("/confirm", async (c) => {
+  const locale = getLocale(c.req.query("lang"));
+  const t = (en: string, es: string) => translate(locale, en, es);
+  const token = c.req.query("token") ?? "";
+  const fail = (msg: string) => c.html(renderConfirmPage(locale, false, msg), 400);
+
+  if (!token) return fail(t("Invalid confirmation link.", "Enlace de confirmación inválido."));
+
+  const cfmKey = `cfm:${token}`;
+  const sigKey = await c.env.SIGNATURES.get(cfmKey);
+  if (!sigKey) {
+    return fail(t("This confirmation link has expired or was already used. If your signature was not confirmed, please sign again.", "Este enlace de confirmación ha caducado o ya fue utilizado. Si su firma no fue confirmada, firme de nuevo."));
+  }
+
+  const raw = await c.env.SIGNATURES.get(sigKey);
+  if (!raw) {
+    await c.env.SIGNATURES.delete(cfmKey);
+    return fail(t("We could not find your signature record. Please sign again.", "No pudimos encontrar su registro de firma. Firme de nuevo."));
+  }
+
+  const record = JSON.parse(raw) as SignatureRecord;
+  if (record.status !== "confirmed") {
+    record.status = "confirmed";
+    record.confirmedAt = new Date().toISOString();
+    await c.env.SIGNATURES.put(sigKey, JSON.stringify(record));
+    const current = parseInt((await c.env.SIGNATURES.get(COUNT_KEY)) ?? "0", 10) || 0;
+    await c.env.SIGNATURES.put(COUNT_KEY, String(current + 1));
+  }
+  await c.env.SIGNATURES.delete(cfmKey);
+
+  return c.html(
+    renderConfirmPage(locale, true, t("Your signature is confirmed — thank you for supporting the petition!", "Su firma está confirmada — ¡gracias por apoyar la petición!"))
+  );
+});
+
+// Share-by-email modal: sends a preformatted petition link to up to 10 addresses.
+app.post("/api/share-email", async (c) => {
+  const locale = getLocale(c.req.query("lang"));
+  const t = (en: string, es: string) => translate(locale, en, es);
+  let body: Record<string, unknown>;
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: t("Invalid request.", "Solicitud inválida.") }, 400);
+  }
+
+  if (typeof body.website === "string" && body.website.length > 0) {
+    return c.json({ ok: true, sent: 0 });
+  }
+
+  const ip = c.req.header("cf-connecting-ip") ?? "";
+  if (ip) {
+    const rlKey = `rl:share:${ip}`;
+    const hits = parseInt((await c.env.SIGNATURES.get(rlKey)) ?? "0", 10);
+    if (hits >= 5) {
+      return c.json({ error: t("Too many submissions. Please try again later.", "Demasiados envíos. Inténtelo de nuevo más tarde.") }, 429);
+    }
+    await c.env.SIGNATURES.put(rlKey, String(hits + 1), { expirationTtl: 600 });
+  }
+
+  const token = typeof body["cf-turnstile-response"] === "string" ? (body["cf-turnstile-response"] as string) : "";
+  if (!(await verifyTurnstile(c.env, token, ip))) {
+    return c.json({ error: t("Verification failed. Please try again.", "La verificación falló. Inténtelo de nuevo.") }, 403);
+  }
+
+  const recipients = parseEmailList(body.emails, 10);
+  if (recipients.length === 0) {
+    return c.json({ error: t("Please enter at least one valid email address (up to 10).", "Ingrese al menos un correo electrónico válido (hasta 10).") }, 400);
+  }
+
+  const origin = new URL(c.req.url).origin;
+  const pageUrl = `${origin}/${locale === "es" ? "?lang=es" : ""}`;
+  const subject = t("Bellingham schools homework petition", "Petición sobre tareas en las escuelas de Bellingham");
+  const intro = t(
+    "I thought you might want to see this community petition on restoring meaningful homework in Bellingham Public Schools:",
+    "Quizá le interese esta petición comunitaria para restablecer tareas significativas en Bellingham Public Schools:"
+  );
+  const text = `${intro}\n\n${pageUrl}`;
+  const html = `<p>${intro}</p><p><a href="${pageUrl}">${pageUrl}</a></p>`;
+
+  const results = await Promise.all(
+    recipients.map((to) => sendEmail(c.env, { to, subject, text, html }))
+  );
+  const sent = results.filter(Boolean).length;
+  if (sent === 0) {
+    return c.json({ error: t("We could not send the email right now. Please try again later.", "No pudimos enviar el correo en este momento. Inténtelo de nuevo más tarde.") }, 502);
+  }
+  return c.json({ ok: true, sent });
 });
 
 app.post("/api/testimonial", async (c) => {

@@ -105,7 +105,7 @@ function renderNews(items: NewsItem[], locale: Locale): string {
   </div>`;
 }
 
-export function renderPage(turnstileEnabled: boolean, turnstileSiteKey: string, testimonials: PublicTestimonial[] = [], news: NewsItem[] = [], locale: Locale = "en"): string {
+export function renderPage(turnstileEnabled: boolean, turnstileSiteKey: string, testimonials: PublicTestimonial[] = [], news: NewsItem[] = [], locale: Locale = "en", isMobile = false): string {
   const t = (en: string, es: string) => translate(locale, en, es);
   return `<!DOCTYPE html>
 <html lang="${locale}">
@@ -450,7 +450,8 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
 
   <div id="sign-success" class="sign-success" hidden>
     <h3>${t("Thank you for signing!", "¡Gracias por firmar!")}</h3>
-    <p>${t("Your signature has been recorded as", "Su firma se ha registrado como")} <code id="sig-as"></code> ${t("with a timestamp and audit record. Please share this petition with other Bellingham families.", "con fecha, hora y registro de auditoría. Comparta esta petición con otras familias de Bellingham.")}</p>
+    <p>${t("Your signature has been recorded as", "Su firma se ha registrado como")} <code id="sig-as"></code>.</p>
+    <p id="sign-confirm-msg">${t("Please check your email and click the confirmation link — your signature is only counted once confirmed.", "Revise su correo electrónico y haga clic en el enlace de confirmación — su firma solo se cuenta una vez confirmada.")}</p>
     <div class="signature-counter inline">
       <span class="counter-number" id="sig-count-2">&hellip;</span>
       <span class="counter-label">${t("total signatures", "firmas en total")}</span>
@@ -473,9 +474,29 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
 <div class="share-rail" role="group" aria-label="${t("Share this petition", "Compartir esta petición")}">
   <a id="share-fb" target="_blank" rel="noopener" title="${t('Share on Facebook', 'Compartir en Facebook')}" aria-label="${t('Share on Facebook', 'Compartir en Facebook')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5h1.9V4.9c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4V11H8v3h2.8v8h2.7z"/></svg></a>
   <a id="share-x" target="_blank" rel="noopener" title="${t('Share on X', 'Compartir en X')}" aria-label="${t('Share on X', 'Compartir en X')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.9 3H21l-6.8 7.8L22.2 21h-6.3l-4.9-6.4L5.4 21H2.2l7.3-8.3L2 3h6.4l4.4 5.9L17.9 3zm-1.1 16.1h1.7L7.5 4.8H5.7l11.1 14.3z"/></svg></a>
-  <a id="share-email" title="${t('Share by email', 'Compartir por correo electrónico')}" aria-label="${t('Share by email', 'Compartir por correo electrónico')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1zm8 7.4L5.1 7h13.8L12 12.4zM5 8.3V17h14V8.3l-7 5.7-7-5.7z"/></svg></a>
-  <a id="share-sms" title="${t('Share by text message', 'Compartir por mensaje de texto')}" aria-label="${t('Share by text message', 'Compartir por mensaje de texto')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a1 1 0 011 1v13a1 1 0 01-1 1H8l-5 4V4a1 1 0 011-1zm3 7v2h2v-2H7zm4 0v2h2v-2h-2zm4 0v2h2v-2h-2z"/></svg></a>
+  <button type="button" id="share-email" title="${t('Share by email', 'Compartir por correo electrónico')}" aria-label="${t('Share by email', 'Compartir por correo electrónico')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1zm8 7.4L5.1 7h13.8L12 12.4zM5 8.3V17h14V8.3l-7 5.7-7-5.7z"/></svg></button>
+  ${isMobile ? `<a id="share-sms" title="${t('Share by text message', 'Compartir por mensaje de texto')}" aria-label="${t('Share by text message', 'Compartir por mensaje de texto')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a1 1 0 011 1v13a1 1 0 01-1 1H8l-5 4V4a1 1 0 011-1zm3 7v2h2v-2H7zm4 0v2h2v-2h-2zm4 0v2h2v-2h-2z"/></svg></a>` : ""}
   <button type="button" id="share-copy" class="share-copy" title="${t("Copy petition link", "Copiar enlace de la petición")}" aria-label="${t("Copy petition link", "Copiar enlace de la petición")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h11a1 1 0 011 1v13h-2V5H8V3zM5 7h11a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V8a1 1 0 011-1zm1 2v11h9V9H6z"/></svg></button>
+</div>
+
+<div id="email-modal" class="modal-overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="email-modal-title">
+    <button type="button" class="modal-close" id="email-modal-close" aria-label="${t("Close", "Cerrar")}">&times;</button>
+    <h3 id="email-modal-title">${t("Share this petition by email", "Compartir esta petición por correo electrónico")}</h3>
+    <form id="email-share-form" novalidate>
+      <div class="field">
+        <label for="share-emails">${t("Recipient email address(es)", "Correo(s) electrónico(s) de destino")} <span class="req">*</span></label>
+        <input type="text" id="share-emails" name="emails" required placeholder="${t("friend@example.com, other@example.com", "amigo@example.com, otro@example.com")}">
+        <p class="hint">${t("Separate multiple addresses with commas (up to 10).", "Separe varias direcciones con comas (hasta 10).")}</p>
+      </div>
+      <div class="hp" aria-hidden="true">
+        <label>${t("Leave this field blank", "Deje este campo vacío")}<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+      </div>
+      ${turnstileEnabled ? `<div class="cf-turnstile" data-sitekey="${esc(turnstileSiteKey)}" data-language="${locale}"></div>` : ''}
+      <button type="submit" class="btn btn-primary" id="email-share-btn">${t("Send Email", "Enviar correo")}</button>
+      <p id="email-share-msg" class="form-msg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
 </div>
 
 <a href="#top" class="back-to-top" aria-label="${t("Back to top", "Volver arriba")}">&uarr;</a>
@@ -499,8 +520,56 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
   if (fb) fb.href = 'https://www.facebook.com/sharer/sharer.php?u=' + enc(pageUrl);
   var x = document.getElementById('share-x');
   if (x) x.href = 'https://twitter.com/intent/tweet?url=' + enc(pageUrl) + '&text=' + enc(shareText);
-  var em = document.getElementById('share-email');
-  if (em) em.href = 'mailto:?subject=' + enc(${js(t("Bellingham schools homework petition", "Petición sobre tareas en las escuelas de Bellingham"))}) + '&body=' + enc(${js(t("I thought you might want to see this community petition on restoring meaningful homework in Bellingham Public Schools:\n\n", "Quizá le interese esta petición comunitaria para restablecer tareas significativas en Bellingham Public Schools:\n\n"))} + pageUrl);
+  // Email share modal — sends the petition link via the site's email service.
+  var emailModal = document.getElementById('email-modal');
+  var emailForm = document.getElementById('email-share-form');
+  var emailMsg = document.getElementById('email-share-msg');
+  var emailBtn = document.getElementById('email-share-btn');
+  function openEmailModal() {
+    emailModal.hidden = false;
+    var input = document.getElementById('share-emails');
+    if (input) input.focus();
+  }
+  function closeEmailModal() { emailModal.hidden = true; }
+  var emBtn = document.getElementById('share-email');
+  if (emBtn) emBtn.addEventListener('click', openEmailModal);
+  var emClose = document.getElementById('email-modal-close');
+  if (emClose) emClose.addEventListener('click', closeEmailModal);
+  emailModal.addEventListener('click', function (e) { if (e.target === emailModal) closeEmailModal(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !emailModal.hidden) closeEmailModal(); });
+  emailForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    emailMsg.textContent = '';
+    if (!emailForm.checkValidity()) { emailForm.reportValidity(); return; }
+    emailBtn.disabled = true;
+    emailBtn.textContent = ${js(t("Sending…", "Enviando…"))};
+    var data = {};
+    new FormData(emailForm).forEach(function (v, k) { data[k] = v; });
+    fetch('/api/share-email?lang=' + locale, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    }).then(function (r) {
+      return r.json().then(function (d) { return { ok: r.ok, d: d }; });
+    }).then(function (res) {
+      if (res.ok) {
+        emailForm.reset();
+        emailMsg.textContent = ${js(t("Email sent! Thanks for sharing the petition.", "¡Correo enviado! Gracias por compartir la petición."))};
+        emailMsg.className = 'form-msg success';
+        setTimeout(closeEmailModal, 1800);
+      } else {
+        emailMsg.textContent = res.d.error || ${js(t("Something went wrong. Please try again.", "Algo salió mal. Inténtelo de nuevo."))};
+        emailMsg.className = 'form-msg error';
+      }
+    }).catch(function () {
+      emailMsg.textContent = ${js(t("Network error. Please try again.", "Error de conexión. Inténtelo de nuevo."))};
+      emailMsg.className = 'form-msg error';
+    }).finally(function () {
+      emailBtn.disabled = false;
+      emailBtn.textContent = ${js(t("Send Email", "Enviar correo"))};
+      if (typeof turnstile !== 'undefined') turnstile.reset(emailForm);
+    });
+  });
   var sms = document.getElementById('share-sms');
   if (sms) sms.href = 'sms:?&body=' + enc(shareText + ' ' + pageUrl);
   var copyBtn = document.getElementById('share-copy');
@@ -587,6 +656,9 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
         var s = document.getElementById('sign-success');
         s.hidden = false;
         document.getElementById('sig-as').textContent = res.d.signature;
+        if (res.d.resend && res.d.message) {
+          document.getElementById('sign-confirm-msg').textContent = res.d.message;
+        }
         refreshCount();
         s.scrollIntoView({ behavior: 'smooth', block: 'center' });
       } else {
@@ -724,6 +796,31 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
   });
 })();
 </script>
+</body>
+</html>`;
+}
+
+export function renderConfirmPage(locale: Locale, ok: boolean, message: string): string {
+  const t = (en: string, es: string) => translate(locale, en, es);
+  return `<!DOCTYPE html>
+<html lang="${locale}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${t("Signature Confirmation - Bellingham Public Schools Petition", "Confirmación de firma - Petición de Bellingham Public Schools")}</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<nav class="nav">
+  <a class="nav-brand" href="${publicUrl("/", locale)}">${t("BPS Homework Petition", "Petición sobre tareas de BPS")}</a>
+</nav>
+<main>
+<section class="section" style="max-width:40rem;margin:4rem auto;text-align:center">
+  <h2>${ok ? t("Signature Confirmed", "Firma confirmada") : t("Confirmation Problem", "Problema de confirmación")}</h2>
+  <p>${esc(message)}</p>
+  <p style="margin-top:1.5rem"><a class="btn btn-primary" href="${publicUrl("/", locale)}">${t("Back to the petition", "Volver a la petición")}</a></p>
+</section>
+</main>
 </body>
 </html>`;
 }

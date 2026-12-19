@@ -19,10 +19,16 @@ binding = "SIGNATURES"
 id = "6537935d546d458da77bbad2d078088d"
 preview_id = "ef07916530ea4a6ab8148c46a9f04a7a"
 
+# Cloudflare Email Service — requires bellinghampetitions.org onboarded as a
+# sending domain (Workers Paid). Used for signature confirmations and share-by-email.
+[[send_email]]
+name = "EMAIL"
+allowed_sender_addresses = ["noreply@bellinghampetitions.org"]
+
 [vars]
-# Set to "true" and add TURNSTILE_SITE_KEY / TURNSTILE_SECRET_KEY to enable Cloudflare Turnstile
-TURNSTILE_ENABLED = "false"
-TURNSTILE_SITE_KEY = ""
+TURNSTILE_ENABLED = "true"
+TURNSTILE_SITE_KEY = "0x4AAAAAAG2122JcioJbpAd8"
+EMAIL_FROM = "noreply@bellinghampetitions.org"
 
 # Cloudflare Access JWT verification for admin.* (Zero Trust -> your admin app)
 ACCESS_TEAM_DOMAIN = "https://marigold68.cloudflareaccess.com"
@@ -30,4 +36,4 @@ ACCESS_AUD = "3aed08f7cea599721a7375fea403067942cc743b47c75569c2fcf9b923b83ed9"
 
 # Secrets (set via `wrangler secret put`):
 #   ADMIN_KEY            - fallback for admin access (dev / pre-Access)
-#   TURNSTILE_SECRET_KEY - only if Turnstile enabled
+#   TURNSTILE_SECRET_KEY - Turnstile secret (all input forms verified)

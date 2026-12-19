@@ -337,6 +337,30 @@ main { min-width: 0; }
 .share-rail a:hover, .share-rail button:hover { border-color: var(--accent); color: var(--accent-2); }
 .share-rail svg { width: 1.15rem; height: 1.15rem; fill: currentColor; }
 .share-rail .copied { background: #ecfdf3; border-color: #34d399; color: #065f46; }
+
+/* Email share modal */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(15, 42, 74, 0.55);
+  display: flex; align-items: center; justify-content: center;
+  padding: 1rem;
+}
+.modal-overlay[hidden] { display: none; }
+.modal {
+  position: relative; background: var(--card); color: var(--ink);
+  border: 1px solid var(--border); border-radius: 14px;
+  box-shadow: 0 18px 48px rgba(15, 42, 74, 0.3);
+  padding: 1.6rem 1.6rem 1.3rem; width: 100%; max-width: 26rem;
+}
+.modal h3 { margin: 0 2rem 1rem 0; font-size: 1.15rem; }
+.modal-close {
+  position: absolute; top: 0.6rem; right: 0.75rem;
+  background: none; border: none; font-size: 1.6rem; line-height: 1;
+  color: var(--muted); cursor: pointer; padding: 0.25rem;
+}
+.modal-close:hover { color: var(--ink); }
+.modal .btn { width: 100%; margin-top: 0.75rem; }
+.modal .cf-turnstile { margin-top: 0.75rem; }
 @media (max-width: 900px) {
   .share-rail {
     top: auto; bottom: 0; left: 0; transform: none;

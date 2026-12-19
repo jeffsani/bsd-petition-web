@@ -40,11 +40,12 @@ function sigTable(records: SignatureRecord[]): string {
       <td>${esc(r.zip || "—")}</td>
       <td>${esc(r.comment || "—")}</td>
       <td>${esc(when)}</td>
+      <td><span class="adm-status ${r.status === "pending" ? "rejected" : "approved"}">${esc(r.status ?? "confirmed")}</span></td>
       <td>${esc(r.ip)}</td>
     </tr>`;
   });
   return `<div class="adm-table-wrap"><table class="adm-table">
-    <thead><tr><th>Name</th><th>Email</th><th>Relationship</th><th>Schools</th><th>Grades</th><th>ZIP</th><th>Comment</th><th>Signed</th><th>IP</th></tr></thead>
+    <thead><tr><th>Name</th><th>Email</th><th>Relationship</th><th>Schools</th><th>Grades</th><th>ZIP</th><th>Comment</th><th>Signed</th><th>Status</th><th>IP</th></tr></thead>
     <tbody>${rows.join("\n")}</tbody>
   </table></div>`;
 }

@@ -50,6 +50,8 @@ export interface SignatureRecord {
   zip: string;
   comment: string;
   signedAt: string; // ISO timestamp
+  status: "pending" | "confirmed";
+  confirmedAt?: string; // ISO timestamp
   ip: string;
   userAgent: string;
   consentPetition: true;
@@ -88,7 +90,7 @@ function strList(v: unknown, allowed: Set<string>, max = 30): string {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function validateSignInput(body: SignInput, locale: Locale = "en"): { error?: string; record?: Omit<SignatureRecord, "signedAt" | "ip" | "userAgent"> } {
+export function validateSignInput(body: SignInput, locale: Locale = "en"): { error?: string; record?: Omit<SignatureRecord, "signedAt" | "status" | "confirmedAt" | "ip" | "userAgent"> } {
   const name = str(body.name);
   const email = str(body.email).toLowerCase();
   const relationship = str(body.relationship);
@@ -170,6 +172,25 @@ export function validateTestimonialInput(body: TestimonialInput, locale: Locale 
   return { record: { name, anonymous, relationship, text, email } };
 }
 
+// Splits a free-form email list (commas, semicolons, whitespace/newlines),
+// validates each address, lowercases, dedupes, and caps at `max` entries.
+export function parseEmailList(input: unknown, max = 10): string[] {
+  const raw = Array.isArray(input)
+    ? input.filter((x): x is string => typeof x === "string")
+    : typeof input === "string"
+      ? input.split(/[\s,;]+/)
+      : [];
+  const seen = new Set<string>();
+  for (const piece of raw) {
+    const email = piece.trim().toLowerCase();
+    if (!email) continue;
+    if (!EMAIL_RE.test(email) || email.length > 200) return [];
+    seen.add(email);
+    if (seen.size > max) return [];
+  }
+  return [...seen];
+}
+
 export function testimonialDisplayName(t: Pick<TestimonialRecord, "name" | "anonymous">): string {
   return t.anonymous ? "Anonymous" : t.name;
 }
@@ -179,9 +200,9 @@ export function csvEscape(v: string): string {
 }
 
 export function toCsv(records: SignatureRecord[]): string {
-  const header = "Name,Signature,Email,Relationship,Schools,Grades,ZIP,Comment,Signed At (UTC),IP,User Agent,Consent Version";
+  const header = "Name,Signature,Email,Relationship,Schools,Grades,ZIP,Comment,Signed At (UTC),Status,Confirmed At (UTC),IP,User Agent,Consent Version";
   const rows = records.map((r) =>
-    [r.name, r.signature, r.email, r.relationship, r.schools, r.grades ?? "", r.zip, r.comment, r.signedAt, r.ip, r.userAgent, r.consentTextVersion]
+    [r.name, r.signature, r.email, r.relationship, r.schools, r.grades ?? "", r.zip, r.comment, r.signedAt, r.status ?? "confirmed", r.confirmedAt ?? "", r.ip, r.userAgent, r.consentTextVersion]
       .map(csvEscape)
       .join(",")
   );
