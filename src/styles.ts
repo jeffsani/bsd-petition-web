@@ -196,7 +196,7 @@ ol.requests li { margin-bottom: 1rem; }
   background: var(--navy); color: #b8c6d9; text-align: center;
   padding: 2.5rem 1.5rem; font-size: 0.85rem;
 }
-.footer p { max-width: 700px; margin: 0 auto 0.7rem; }
+.footer p { max-width: 1200px; margin: 0 auto 0.7rem; }
 .footer .legal { font-size: 0.78rem; color: #8ea3bd; }
 
 /* Testimonials */
