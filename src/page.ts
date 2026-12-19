@@ -131,7 +131,7 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
 </head>
 <body>
 <nav class="nav">
-  <a class="nav-brand" href="#top">${t("BPS Homework Petition", "Petición sobre tareas de BPS")}</a>
+  <a class="nav-brand" href="${publicUrl("/", locale)}">${t("BPS Homework Petition", "Petición sobre tareas de BPS")}</a>
   <div class="nav-links">
     <a href="#petition">${t("The Petition", "La petición")}</a>
     <a href="#data">${t("The Data", "Los datos")}</a>
