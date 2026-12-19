@@ -7,12 +7,44 @@ const ALLOWED_RELATIONSHIPS = new Set([
   "Community Member",
 ]);
 
+export const BPS_SCHOOLS = [
+  "Alderwood Elementary",
+  "Birchwood Elementary",
+  "Carl Cozier Elementary",
+  "Columbia Elementary",
+  "Cordata Elementary",
+  "Geneva Elementary",
+  "Happy Valley Elementary",
+  "Lowell Elementary",
+  "Northern Heights Elementary",
+  "Parkview Elementary",
+  "Roosevelt Elementary",
+  "Silver Beach Elementary",
+  "Sunnyland Elementary",
+  "Wade King Elementary",
+  "Fairhaven Middle",
+  "Kulshan Middle",
+  "Shuksan Middle",
+  "Whatcom Middle",
+  "Bellingham High",
+  "Options High",
+  "Sehome High",
+  "Squalicum High",
+  "Other / Not a BPS school",
+];
+
+export const GRADE_LEVELS = ["K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
+
+const ALLOWED_SCHOOLS = new Set(BPS_SCHOOLS);
+const ALLOWED_GRADES = new Set(GRADE_LEVELS);
+
 export interface SignatureRecord {
   name: string;
   signature: string; // "/s/ Name"
   email: string;
   relationship: string;
   schools: string;
+  grades: string;
   zip: string;
   comment: string;
   signedAt: string; // ISO timestamp
@@ -28,6 +60,7 @@ export interface SignInput {
   email?: unknown;
   relationship?: unknown;
   schools?: unknown;
+  grades?: unknown;
   zip?: unknown;
   comment?: unknown;
   consent_petition?: unknown;
@@ -39,13 +72,25 @@ function str(v: unknown): string {
   return typeof v === "string" ? v.trim() : "";
 }
 
+// Accepts a string or string[] (multi-select fields), keeps only whitelisted
+// values, and joins with "; " so exported CSV cells are formatted evenly.
+function strList(v: unknown, allowed: Set<string>, max = 30): string {
+  const items = Array.isArray(v) ? v : [v];
+  return items
+    .map((x) => (typeof x === "string" ? x.trim() : ""))
+    .filter((x) => x && allowed.has(x))
+    .slice(0, max)
+    .join("; ");
+}
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function validateSignInput(body: SignInput): { error?: string; record?: Omit<SignatureRecord, "signedAt" | "ip" | "userAgent"> } {
   const name = str(body.name);
   const email = str(body.email).toLowerCase();
   const relationship = str(body.relationship);
-  const schools = str(body.schools).slice(0, 200);
+  const schools = strList(body.schools, ALLOWED_SCHOOLS);
+  const grades = strList(body.grades, ALLOWED_GRADES);
   const zip = str(body.zip).slice(0, 10);
   const comment = str(body.comment).slice(0, 1000);
 
@@ -64,6 +109,7 @@ export function validateSignInput(body: SignInput): { error?: string; record?: O
       email,
       relationship,
       schools,
+      grades,
       zip,
       comment,
       consentPetition: true,
@@ -129,9 +175,9 @@ export function csvEscape(v: string): string {
 }
 
 export function toCsv(records: SignatureRecord[]): string {
-  const header = "Name,Signature,Email,Relationship,Schools,ZIP,Comment,Signed At (UTC),IP,User Agent,Consent Version";
+  const header = "Name,Signature,Email,Relationship,Schools,Grades,ZIP,Comment,Signed At (UTC),IP,User Agent,Consent Version";
   const rows = records.map((r) =>
-    [r.name, r.signature, r.email, r.relationship, r.schools, r.zip, r.comment, r.signedAt, r.ip, r.userAgent, r.consentTextVersion]
+    [r.name, r.signature, r.email, r.relationship, r.schools, r.grades ?? "", r.zip, r.comment, r.signedAt, r.ip, r.userAgent, r.consentTextVersion]
       .map(csvEscape)
       .join(",")
   );

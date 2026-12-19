@@ -169,6 +169,16 @@ ol.requests li { margin-bottom: 1rem; }
 .checkbox:last-child { margin-bottom: 0; }
 .checkbox input { margin-top: 0.25rem; width: 1.05rem; height: 1.05rem; flex-shrink: 0; accent-color: var(--navy-2); }
 
+.field .field-label { display: block; font-weight: 600; font-size: 0.92rem; margin-bottom: 0.35rem; color: var(--navy); }
+.check-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 0.2rem 0.9rem; border: 1.5px solid var(--border); border-radius: 9px;
+  padding: 0.65rem 0.8rem; background: #fdfdfb;
+}
+.check-grid-scroll { max-height: 10.5rem; overflow-y: auto; }
+.check-grid .checkbox { display: flex; font-weight: 400; font-size: 0.88rem; margin-bottom: 0; align-items: center; }
+.check-grid .checkbox input { margin-top: 0; }
+
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
 .form-msg { margin-top: 0.9rem; font-size: 0.95rem; text-align: center; }

@@ -1,4 +1,14 @@
 import type { NewsItem } from "./news";
+import { BPS_SCHOOLS, GRADE_LEVELS } from "./signing";
+
+function checkboxGrid(name: string, options: { value: string; label: string }[], scroll = false): string {
+  return `<div class="check-grid${scroll ? " check-grid-scroll" : ""}" role="group" aria-label="${name}">${options
+    .map(
+      (o) =>
+        `<label class="checkbox"><input type="checkbox" name="${name}" value="${esc(o.value)}"><span>${esc(o.label)}</span></label>`
+    )
+    .join("")}</div>`;
+}
 
 export interface PublicTestimonial {
   name: string;
@@ -357,8 +367,14 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
       </div>
     </div>
     <div class="field">
-      <label for="schools">School(s) Attended / Grade Level(s)</label>
-      <input type="text" id="schools" name="schools" maxlength="200" placeholder="e.g., Wade King Elementary, grade 3 (optional)">
+      <span class="field-label">School(s) Attended</span>
+      ${checkboxGrid("schools", BPS_SCHOOLS.map((s) => ({ value: s, label: s })), true)}
+      <p class="hint">Select all that apply (optional).</p>
+    </div>
+    <div class="field">
+      <span class="field-label">Grade Level(s)</span>
+      ${checkboxGrid("grades", GRADE_LEVELS.map((g) => ({ value: g, label: g === "K" ? "Kindergarten" : `Grade ${g}` })))}
+      <p class="hint">Select all that apply (optional).</p>
     </div>
     <div class="field">
       <label for="comment">Optional Comment</label>
@@ -501,7 +517,11 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
     btn.disabled = true;
     btn.textContent = 'Signing…';
     var data = {};
-    new FormData(form).forEach(function (v, k) { data[k] = v; });
+    new FormData(form).forEach(function (v, k) {
+      if (data[k] === undefined) data[k] = v;
+      else if (Array.isArray(data[k])) data[k].push(v);
+      else data[k] = [data[k], v];
+    });
     fetch('/api/sign', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
