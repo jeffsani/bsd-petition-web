@@ -5,7 +5,7 @@ compatibility_flags = ["nodejs_compat"]
 # Only reachable via bellinghampetitions.org (Access-protected admin host can't be bypassed via workers.dev)
 workers_dev = false
 routes = [
-  { pattern = "homeworkmatters.bellinghampetitions.org", custom_domain = true },
+  { pattern = "*.bellinghampetitions.org/*", zone_name = "bellinghampetitions.org" },
   { pattern = "admin.bellinghampetitions.org", custom_domain = true },
 ]
 
