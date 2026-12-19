@@ -11,8 +11,18 @@ function js(value: string): string {
 
 function clientSetup(locale: Locale): string {
   return `var locale = ${js(locale)};
+  try {
+    var savedScroll = sessionStorage.getItem('lang-scroll');
+    if (savedScroll !== null) {
+      sessionStorage.removeItem('lang-scroll');
+      window.scrollTo(0, parseInt(savedScroll, 10) || 0);
+    }
+  } catch (e) {}
   document.querySelectorAll('.language-option').forEach(function (link) {
-    link.addEventListener('click', function () { link.hash = location.hash; });
+    link.addEventListener('click', function () {
+      link.hash = location.hash;
+      try { sessionStorage.setItem('lang-scroll', String(window.scrollY)); } catch (e) {}
+    });
   });
   document.querySelectorAll('form input, form select, form textarea').forEach(function (field) {
     field.addEventListener('input', function () { field.setCustomValidity(''); });
@@ -116,6 +126,7 @@ export function renderPage(turnstileEnabled: boolean, turnstileSiteKey: string, 
 <meta name="description" content="${t("Community petition urging Bellingham Public Schools to revise Procedure 2420 and restore meaningful, grade-appropriate homework and accountability standards across K-12.", "Petición comunitaria para que Bellingham Public Schools revise el Procedimiento 2420 y restablezca tareas significativas y responsabilidad académica de kínder al grado 12.")}">
 <link rel="preload" as="image" href="/images/hero-school.jpg">
 <link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : ''}
 </head>
 <body>
@@ -689,6 +700,7 @@ export function renderSharePage(turnstileEnabled: boolean, turnstileSiteKey: str
 <title>${t("Share Your Story - Bellingham Public Schools Petition", "Comparta su experiencia - Petición de Bellingham Public Schools")}</title>
 <meta name="description" content="${t("Share how homework and grading changes in Bellingham Public Schools have affected your family. Submissions are reviewed before publication.", "Comparta cómo los cambios en tareas y calificaciones de Bellingham Public Schools han afectado a su familia. Las contribuciones se revisan antes de publicarse.")}">
 <link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : ''}
 </head>
 <body>
@@ -809,6 +821,7 @@ export function renderConfirmPage(locale: Locale, ok: boolean, message: string):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${t("Signature Confirmation - Bellingham Public Schools Petition", "Confirmación de firma - Petición de Bellingham Public Schools")}</title>
 <link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
 <nav class="nav">

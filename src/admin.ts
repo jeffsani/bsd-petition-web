@@ -73,6 +73,7 @@ export function renderAdmin(opts: {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Petition Admin — bellinghampetitions.org</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
   body { font-family: -apple-system, 'Segoe UI', Roboto, sans-serif; background: #f7f6f2; color: #1f2937; margin: 0; }
   .adm-top { background: #0f2a4a; color: #fff; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
