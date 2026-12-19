@@ -392,8 +392,10 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
   `}
 </section>
 
-<section class="section sign-section" id="sign">
-  <h2><span class="sec-num">8</span> ${t("Sign the Petition", "Firmar la petición")}</h2>
+<div id="sign-modal" class="modal-overlay" hidden>
+  <div class="modal modal-sign" role="dialog" aria-modal="true" aria-labelledby="sign-modal-title">
+    <button type="button" class="modal-close" id="sign-modal-close" aria-label="${t("Close", "Cerrar")}">&times;</button>
+  <h2 id="sign-modal-title">${t("Sign the Petition", "Firmar la petición")}</h2>
   <p>${t("To maximize participation across the community, signatures for this petition are collected electronically. Your typed name, combined with your consent below, serves as your legally binding electronic signature under the federal ESIGN Act and Washington's Uniform Electronic Transactions Act (RCW 1.80).", "Para facilitar la participación de toda la comunidad, las firmas de esta petición se recogen electrónicamente. Su nombre escrito, junto con el consentimiento que otorgue a continuación, constituye su firma electrónica legalmente vinculante conforme a la ley federal ESIGN y la Ley Uniforme de Transacciones Electrónicas de Washington (RCW 1.80).")}</p>
 
   <form id="sign-form" class="sign-form" novalidate>
@@ -467,8 +469,10 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
       <span class="counter-number" id="sig-count-2">&hellip;</span>
       <span class="counter-label">${t("total signatures", "firmas en total")}</span>
     </div>
+    <p style="margin-top:1.2rem"><button type="button" class="btn btn-primary" id="sign-success-close">${t("Close", "Cerrar")}</button></p>
   </div>
-</section>
+  </div>
+</div>
 
 <section class="section" id="voices">
   <h2><span class="sec-num">9</span> ${t("Community Voices", "Voces de la comunidad")}</h2>
@@ -531,23 +535,41 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
   if (fb) fb.href = 'https://www.facebook.com/sharer/sharer.php?u=' + enc(pageUrl);
   var x = document.getElementById('share-x');
   if (x) x.href = 'https://twitter.com/intent/tweet?url=' + enc(pageUrl) + '&text=' + enc(shareText);
+  // Shared modal helpers — any .modal-overlay closes on overlay click / Escape.
+  function openModal(m) {
+    m.hidden = false;
+    var input = m.querySelector('input:not([type=hidden]):not([name=website]), select, textarea');
+    if (input) input.focus();
+  }
+  function closeModal(m) { m.hidden = true; }
+  document.querySelectorAll('.modal-overlay').forEach(function (m) {
+    m.addEventListener('click', function (e) { if (e.target === m) closeModal(m); });
+    var x = m.querySelector('.modal-close');
+    if (x) x.addEventListener('click', function () { closeModal(m); });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll('.modal-overlay').forEach(function (m) { if (!m.hidden) closeModal(m); });
+  });
+
+  // Sign modal — every link to #sign opens it; /#sign deep links auto-open.
+  var signModal = document.getElementById('sign-modal');
+  function openSignModal() { openModal(signModal); }
+  document.querySelectorAll('a[href="#sign"]').forEach(function (link) {
+    link.addEventListener('click', function (e) { e.preventDefault(); openSignModal(); });
+  });
+  if (location.hash === '#sign') openSignModal();
+  var sigClose = document.getElementById('sign-success-close');
+  if (sigClose) sigClose.addEventListener('click', function () { closeModal(signModal); });
+
   // Email share modal — sends the petition link via the site's email service.
   var emailModal = document.getElementById('email-modal');
   var emailForm = document.getElementById('email-share-form');
   var emailMsg = document.getElementById('email-share-msg');
   var emailBtn = document.getElementById('email-share-btn');
-  function openEmailModal() {
-    emailModal.hidden = false;
-    var input = document.getElementById('share-emails');
-    if (input) input.focus();
-  }
-  function closeEmailModal() { emailModal.hidden = true; }
   var emBtn = document.getElementById('share-email');
-  if (emBtn) emBtn.addEventListener('click', openEmailModal);
-  var emClose = document.getElementById('email-modal-close');
-  if (emClose) emClose.addEventListener('click', closeEmailModal);
-  emailModal.addEventListener('click', function (e) { if (e.target === emailModal) closeEmailModal(); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !emailModal.hidden) closeEmailModal(); });
+  if (emBtn) emBtn.addEventListener('click', function () { openModal(emailModal); });
+  function closeEmailModal() { closeModal(emailModal); }
   emailForm.addEventListener('submit', function (e) {
     e.preventDefault();
     emailMsg.textContent = '';

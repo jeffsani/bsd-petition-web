@@ -351,6 +351,15 @@ main { min-width: 0; }
   border: 1px solid var(--border); border-radius: 14px;
   box-shadow: 0 18px 48px rgba(15, 42, 74, 0.3);
   padding: 1.6rem 1.6rem 1.3rem; width: 100%; max-width: 26rem;
+  max-height: 90vh; overflow-y: auto;
+}
+.modal-sign { max-width: 46rem; text-align: left; }
+@media (max-width: 620px) {
+  .modal-overlay { padding: 0; }
+  .modal {
+    width: 100%; max-width: none; height: 100%; max-height: none;
+    border: none; border-radius: 0;
+  }
 }
 .modal h3 { margin: 0 2rem 1rem 0; font-size: 1.15rem; }
 .modal-close {
