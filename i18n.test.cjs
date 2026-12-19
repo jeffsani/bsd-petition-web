@@ -25,6 +25,7 @@ class MemoryKV {
     return format === 'json' && raw ? JSON.parse(raw) : raw;
   }
   async put(key, value) { this.values.set(key, value); }
+  async delete(key) { this.values.delete(key); }
   async list({ prefix }) {
     return { keys: [...this.values.keys()].filter((key) => key.startsWith(prefix)).map((name) => ({ name })), list_complete: true };
   }
@@ -81,10 +82,20 @@ async function main() {
     assert.notEqual(validateTestimonialInput(input, 'es').error, validateTestimonialInput(input).error);
   }
   const csv = toCsv([{ ...validateSignInput(valid).record, signedAt: '', ip: '', userAgent: '' }]);
-  assert.equal(csv.split('\n')[0], 'Name,Signature,Email,Relationship,Schools,Grades,ZIP,Comment,Signed At (UTC),IP,User Agent,Consent Version');
+  assert.equal(csv.split('\n')[0], 'Name,Signature,Email,Relationship,Schools,Grades,ZIP,Comment,Signed At (UTC),Status,Confirmed At (UTC),IP,User Agent,Consent Version');
 
   const kv = new MemoryKV();
-  const env = { SIGNATURES: kv };
+  const emails = [];
+  const env = { SIGNATURES: kv, EMAIL: { async send(message) { emails.push(message); } } };
+  const confirmLatest = async (lang) => {
+    const url = emails.at(-1).text.match(/http:\/\/localhost\/confirm\?[^\s]+/)[0];
+    const response = await app.request(url, {}, env);
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.match(html, new RegExp(`<html lang="${lang}">`));
+    scriptsCompile(html);
+    return url;
+  };
   const request = (path, body) => app.request(`http://localhost${path}`, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, env);
   for (const [path, lang] of [['/', 'en'], ['/?lang=es', 'es'], ['/?lang=fr', 'en'], ['/share', 'en'], ['/share?lang=es', 'es']]) {
     const response = await request(path);
@@ -103,6 +114,13 @@ async function main() {
   assert.equal(stored.relationship, 'Parent/Guardian');
   assert.equal(stored.consentLanguage, 'es');
   assert.equal(stored.grades, 'K; 3');
+  assert.equal(stored.status, 'pending');
+  assert.equal((await (await request('/api/count')).json()).count, 0);
+  assert.match(emails.at(-1).subject, /Confirme/);
+  const confirmUrl = await confirmLatest('es');
+  assert.equal((await (await request('/api/count')).json()).count, 1);
+  assert.equal((await app.request(confirmUrl, {}, env)).status, 400);
+  assert.equal((await (await request('/api/count')).json()).count, 1);
   response = await request('/api/sign', valid);
   assert.equal(response.status, 409);
   assert.match((await response.json()).error, /already signed/);
@@ -112,6 +130,9 @@ async function main() {
   assert.equal((await (await request('/api/count')).json()).count, 1);
   response = await request('/api/sign', { ...valid, email: 'english@example.com' });
   assert.equal(response.status, 200);
+  assert.equal((await (await request('/api/count')).json()).count, 1);
+  assert.match(emails.at(-1).subject, /Confirm your/);
+  await confirmLatest('en');
   assert.equal((await (await request('/api/count')).json()).count, 2);
   response = await request('/api/testimonial?lang=es', story);
   assert.equal(response.status, 200);
@@ -127,6 +148,16 @@ async function main() {
   assert.match(approved, /Anónimo\/a/);
   assert.doesNotMatch(approved, /Persona Test/);
   assert.match(approved, /Original headline/);
+  for (const lang of ['en', 'es']) {
+    response = await request(`/api/share-email?lang=${lang}`, { emails: 'friend@example.com' });
+    assert.equal(response.status, 200);
+    const shared = emails.at(-1);
+    assert.match(shared.subject, lang === 'es' ? /Petición sobre tareas/ : /homework petition/);
+    assert.match(shared.text, lang === 'es' ? /Quizá le interese/ : /I thought you might/);
+    assert.match(shared.html, lang === 'es' ? /Quizá le interese/ : /I thought you might/);
+    assert.match(shared.text, lang === 'es' ? /http:\/\/localhost\/\?lang=es/ : /http:\/\/localhost\/\s*$/);
+    if (lang === 'es') assert.doesNotMatch(shared.text + shared.html, /I thought you might|homework petition/);
+  }
   for (const path of ['/api/sign?lang=es', '/api/testimonial?lang=es']) {
     response = await app.request(`http://localhost${path}`, { method: 'POST', body: 'not json' }, env);
     assert.equal(response.status, 400);

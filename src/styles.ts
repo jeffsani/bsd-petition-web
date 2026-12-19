@@ -55,7 +55,7 @@ a:hover { color: var(--accent-2); }
   .nav { padding: 0.6rem 1rem; }
   .nav-brand { width: 100%; font-size: 0.95rem; }
   .nav-links { width: 100%; justify-content: space-between; }
-  .section { scroll-margin-top: 7rem; }
+  html .section { scroll-margin-top: 6rem; }
 }
 
 /* Hero */
@@ -143,7 +143,7 @@ tr.group td {
 tr.highlight td { background: #fff3de; }
 
 /* Impact cards */
-.impact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.1rem; margin-top: 1.2rem; }
+.impact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 1.1rem; margin-top: 1.2rem; }
 .impact-card {
   background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
   padding: 1.3rem 1.4rem; box-shadow: 0 1px 4px rgba(15,42,74,0.06);
