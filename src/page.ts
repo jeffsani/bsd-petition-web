@@ -20,7 +20,7 @@ function clientSetup(locale: Locale): string {
   } catch (e) {}
   document.querySelectorAll('.language-option').forEach(function (link) {
     link.addEventListener('click', function () {
-      link.hash = location.hash;
+      if (!link.hash) link.hash = location.hash;
       try { sessionStorage.setItem('lang-scroll', String(window.scrollY)); } catch (e) {}
     });
   });
@@ -85,15 +85,6 @@ function renderTestimonialCard(t: PublicTestimonial, locale: Locale, hidden = fa
 </figure>`;
 }
 
-function renderTestimonials(testimonials: PublicTestimonial[], locale: Locale, panelClass = "voices-panel"): string {
-  if (testimonials.length === 0) {
-    return `<p class="sidebar-note">${translate(locale, "No stories published yet. Be the first to share your family's experience.", "Aún no hay experiencias publicadas. Sea la primera persona en compartir la de su familia.")}</p>`;
-  }
-  return `<div class="${panelClass}">${testimonials
-    .map((t) => renderTestimonialCard(t, locale))
-    .join("\n")}</div>`;
-}
-
 function renderNews(items: NewsItem[], locale: Locale): string {
   return `<div class="sidebar-card">
     <h3>${translate(locale, "In the News: Bellingham Schools", "En las noticias: escuelas de Bellingham")}</h3>
@@ -155,6 +146,12 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
       <span class="counter-number" id="sig-count">&hellip;</span>
       <span class="counter-label">${t("community members have signed", "miembros de la comunidad han firmado")}</span>
     </div>
+    ${testimonials.length ? `
+    <div class="hero-voices">
+      <p class="hero-voices-title">${t("Community Voices", "Voces de la comunidad")}</p>
+      <div class="voices-strip">${testimonials.map((t) => renderTestimonialCard(t, locale)).join("\n")}</div>
+      <p class="hero-voices-link"><a href="${publicUrl("/share", locale)}">${t("Share Your Story →", "Comparta su experiencia →")}</a></p>
+    </div>` : ""}
   </div>
 </header>
 
@@ -170,7 +167,6 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
   <a href="#impacts"><span>06</span>${t("Impacts", "Impactos")}</a>
   <a href="#requests"><span>07</span>${t("Requests", "Solicitudes")}</a>
   <a href="#sign"><span>08</span>${t("Sign", "Firmar")}</a>
-  <a href="#voices"><span>09</span>${t("Voices", "Voces")}</a>
   <a href="#top" class="section-nav-top">${t("Back to top", "Volver arriba")}</a>
 </nav>
 <div class="sidebar-card left-related">
@@ -395,6 +391,7 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
 <div id="sign-modal" class="modal-overlay" hidden>
   <div class="modal modal-sign" role="dialog" aria-modal="true" aria-labelledby="sign-modal-title">
     <button type="button" class="modal-close" id="sign-modal-close" aria-label="${t("Close", "Cerrar")}">&times;</button>
+    <div class="modal-lang">${languageSwitch(locale, "/#sign")}</div>
   <h2 id="sign-modal-title">${t("Sign the Petition", "Firmar la petición")}</h2>
   <p>${t("To maximize participation across the community, signatures for this petition are collected electronically. Your typed name, combined with your consent below, serves as your legally binding electronic signature under the federal ESIGN Act and Washington's Uniform Electronic Transactions Act (RCW 1.80).", "Para facilitar la participación de toda la comunidad, las firmas de esta petición se recogen electrónicamente. Su nombre escrito, junto con el consentimiento que otorgue a continuación, constituye su firma electrónica legalmente vinculante conforme a la ley federal ESIGN y la Ley Uniforme de Transacciones Electrónicas de Washington (RCW 1.80).")}</p>
 
@@ -474,12 +471,6 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
   </div>
 </div>
 
-<section class="section" id="voices">
-  <h2><span class="sec-num">9</span> ${t("Community Voices", "Voces de la comunidad")}</h2>
-  <p>${t("Comments and stories from Bellingham parents, educators, and students. Submissions are reviewed by petition organizers before publication; you may post your name or remain anonymous.", "Comentarios y experiencias de familias, educadores y estudiantes de Bellingham. Los organizadores revisan las contribuciones antes de publicarlas; puede publicar su nombre o permanecer en el anonimato. Las experiencias se muestran en su idioma original.")}</p>
-  ${renderTestimonials(testimonials, locale, "voices-grid")}
-  <p style="margin-top:1.2rem"><a class="btn btn-primary" href="${publicUrl("/share", locale)}">${t("Share Your Story", "Comparta su experiencia")}</a></p>
-</section>
 </main>
 <aside class="sidebar">
   ${renderNews(news, locale)}

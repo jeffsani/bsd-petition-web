@@ -81,6 +81,30 @@ a:hover { color: var(--accent-2); }
 .hero-sub { font-size: 1.1rem; color: #dbe4f0; max-width: 620px; margin: 0 auto 2rem; }
 .hero-actions { display: flex; gap: 0.9rem; justify-content: center; flex-wrap: wrap; margin-bottom: 2.6rem; }
 
+/* Testimonials strip at the bottom of the hero */
+.hero-voices { margin-top: 2.4rem; }
+.hero-voices-title {
+  text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.75rem;
+  color: #f5c07a; font-weight: 600; margin-bottom: 0.9rem;
+}
+.voices-strip {
+  display: flex; gap: 0.9rem; overflow-x: auto;
+  padding: 0.2rem 0.2rem 0.9rem; scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+.voices-strip .voice-card {
+  flex: 0 0 16.5rem; scroll-snap-align: start;
+  text-align: left; padding: 1rem 1.15rem;
+}
+.voices-strip .voice-card blockquote {
+  font-size: 0.88rem;
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.voices-strip .voice-card figcaption { font-size: 0.8rem; }
+.hero-voices-link { margin-top: 0.2rem; }
+.hero-voices-link a { color: #f5c07a; font-size: 0.9rem; font-weight: 600; }
+
 .btn {
   display: inline-block; padding: 0.8rem 1.8rem; border-radius: 999px;
   font-weight: 700; font-size: 1rem; text-decoration: none; cursor: pointer;
@@ -305,19 +329,6 @@ main { min-width: 0; }
 .sidebar-note { font-size: 0.78rem; color: var(--muted); margin-top: 0.9rem; }
 .sidebar-card + .sidebar-card { margin-top: 1.2rem; }
 
-/* Community voices sidebar panel */
-.voices-panel {
-  max-height: 22rem; overflow-y: auto; display: grid; gap: 0.8rem;
-  padding-right: 0.3rem; margin-bottom: 1rem;
-}
-.voices-panel .voice-card {
-  padding: 0.85rem 1rem; box-shadow: none;
-}
-.voices-panel .voice-card blockquote {
-  font-size: 0.88rem; margin-bottom: 0.5rem;
-  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical;
-  overflow: hidden;
-}
 .sidebar-cta { display: block; text-align: center; font-size: 0.9rem; padding: 0.65rem 1rem; }
 .sidebar-cta:hover { color: #fff; }
 
@@ -354,6 +365,7 @@ main { min-width: 0; }
   max-height: 90vh; overflow-y: auto;
 }
 .modal-sign { max-width: 46rem; text-align: left; }
+.modal-lang { font-size: 0.85rem; margin-bottom: 0.6rem; }
 @media (max-width: 620px) {
   .modal-overlay { padding: 0; }
   .modal {
@@ -378,12 +390,6 @@ main { min-width: 0; }
     border-radius: 12px 12px 0 0;
   }
   .footer { padding-bottom: 4rem; }
-}
-
-/* Community voices bottom section */
-.voices-grid {
-  display: grid; gap: 1rem; margin-top: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
 }
 
 /* Floating return to top */
