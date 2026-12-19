@@ -307,6 +307,32 @@ main { min-width: 0; }
 .sidebar-cta { display: block; text-align: center; font-size: 0.9rem; padding: 0.65rem 1rem; }
 .sidebar-cta:hover { color: #fff; }
 
+/* Floating share rail */
+.share-rail {
+  position: fixed; right: 0; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 0.35rem;
+  padding: 0.5rem 0.45rem; z-index: 60;
+  background: var(--card); border: 1px solid var(--border); border-right: none;
+  border-radius: 12px 0 0 12px; box-shadow: 0 4px 16px rgba(15,42,74,0.15);
+}
+.share-rail a, .share-rail button {
+  width: 2.5rem; height: 2.5rem; display: grid; place-items: center;
+  border: 1px solid var(--border); border-radius: 8px;
+  background: #f4f7fb; color: var(--navy-2); cursor: pointer; padding: 0;
+}
+.share-rail a:hover, .share-rail button:hover { border-color: var(--accent); color: var(--accent-2); }
+.share-rail svg { width: 1.15rem; height: 1.15rem; fill: currentColor; }
+.share-rail .copied { background: #ecfdf3; border-color: #34d399; color: #065f46; }
+@media (max-width: 900px) {
+  .share-rail {
+    top: auto; bottom: 0; left: 0; transform: none;
+    flex-direction: row; justify-content: center;
+    border-right: 1px solid var(--border); border-bottom: none;
+    border-radius: 12px 12px 0 0;
+  }
+  .footer { padding-bottom: 4rem; }
+}
+
 /* Community voices bottom section */
 .voices-grid {
   display: grid; gap: 1rem; margin-top: 1rem;

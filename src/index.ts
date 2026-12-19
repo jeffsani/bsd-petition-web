@@ -158,15 +158,17 @@ adminApp.use("*", async (c, next) => {
 
 adminApp.get("/", async (c) => {
   const kv = c.env.SIGNATURES;
-  const [countRaw, testimonials] = await Promise.all([
+  const [countRaw, testimonials, signatures] = await Promise.all([
     kv.get(COUNT_KEY),
     listTestimonials(kv),
+    listSignatures(kv),
   ]);
   return c.html(
     renderAdmin({
       key: c.req.query("key") ?? "",
       authedAs: c.get("adminWho"),
       signatureCount: parseInt(countRaw ?? "0", 10) || 0,
+      signatures,
       pending: testimonials.filter((t) => t.status === "pending"),
       approved: testimonials.filter((t) => t.status === "approved"),
       rejected: testimonials.filter((t) => t.status === "rejected"),

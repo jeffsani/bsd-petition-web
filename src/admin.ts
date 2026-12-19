@@ -1,4 +1,4 @@
-import type { TestimonialRecord } from "./signing";
+import type { SignatureRecord, TestimonialRecord } from "./signing";
 
 function esc(s: string): string {
   return s
@@ -27,16 +27,39 @@ function card(t: TestimonialRecord, key: string): string {
 </div>`;
 }
 
+function sigTable(records: SignatureRecord[]): string {
+  if (!records.length) return `<p class="adm-empty">No signatures yet.</p>`;
+  const rows = records.map((r) => {
+    const when = new Date(r.signedAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
+    return `<tr>
+      <td>${esc(r.name)}</td>
+      <td>${esc(r.email)}</td>
+      <td>${esc(r.relationship)}</td>
+      <td>${esc(r.schools || "—")}</td>
+      <td>${esc(r.grades || "—")}</td>
+      <td>${esc(r.zip || "—")}</td>
+      <td>${esc(r.comment || "—")}</td>
+      <td>${esc(when)}</td>
+      <td>${esc(r.ip)}</td>
+    </tr>`;
+  });
+  return `<div class="adm-table-wrap"><table class="adm-table">
+    <thead><tr><th>Name</th><th>Email</th><th>Relationship</th><th>Schools</th><th>Grades</th><th>ZIP</th><th>Comment</th><th>Signed</th><th>IP</th></tr></thead>
+    <tbody>${rows.join("\n")}</tbody>
+  </table></div>`;
+}
+
 export function renderAdmin(opts: {
   key: string;
   authedAs: string;
   signatureCount: number;
+  signatures: SignatureRecord[];
   pending: TestimonialRecord[];
   approved: TestimonialRecord[];
   rejected: TestimonialRecord[];
   flash?: string;
 }): string {
-  const { key, authedAs, signatureCount, pending, approved, rejected, flash } = opts;
+  const { key, authedAs, signatureCount, signatures, pending, approved, rejected, flash } = opts;
   const section = (title: string, items: TestimonialRecord[], empty: string) => `
   <section class="adm-section">
     <h2>${title} <span class="adm-count">${items.length}</span></h2>
@@ -72,6 +95,13 @@ export function renderAdmin(opts: {
   .adm-status { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
   .adm-status.approved { color: #065f46; }
   .adm-status.rejected { color: #b91c1c; }
+  .adm-table-wrap { overflow-x: auto; background: #fff; border: 1px solid #e3e0d8; border-radius: 10px; }
+  .adm-table { border-collapse: collapse; font-size: 0.82rem; min-width: 60rem; width: 100%; }
+  .adm-table th, .adm-table td { text-align: left; padding: 0.5rem 0.7rem; border-bottom: 1px solid #eee; vertical-align: top; }
+  .adm-table thead th { background: #eef2f7; color: #0f2a4a; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .adm-table tbody tr:last-child td { border-bottom: none; }
+  .adm-actions-row { display: flex; gap: 0.8rem; margin: 0.6rem 0 0; }
+  .adm-actions-row a { font-size: 0.85rem; color: #1a4a80; }
   .adm-empty { color: #5b6472; font-size: 0.9rem; }
   .adm-user { font-size: 0.8rem; color: #b8c6d9; }
 </style>
@@ -81,7 +111,8 @@ export function renderAdmin(opts: {
   <strong>Petition Admin</strong>
   <div>
     <span class="adm-user">${esc(authedAs)}</span>
-    <a href="/export?key=${encodeURIComponent(key)}">Export signatures CSV</a>
+    <a href="/export?key=${encodeURIComponent(key)}">Export CSV</a>
+    <a href="/export?key=${encodeURIComponent(key)}&format=json">Export JSON</a>
     <a href="https://homeworkmatters.bellinghampetitions.org" target="_blank" rel="noopener">View site &rarr;</a>
   </div>
 </div>
@@ -92,6 +123,10 @@ export function renderAdmin(opts: {
     <div class="adm-stat"><b>${pending.length}</b><span>pending testimonials</span></div>
     <div class="adm-stat"><b>${approved.length}</b><span>published</span></div>
   </div>
+  <section class="adm-section">
+    <h2>Signatures <span class="adm-count">${signatures.length}</span></h2>
+    ${sigTable(signatures)}
+  </section>
   ${section("Pending review", pending, "Nothing awaiting review.")}
   ${section("Published", approved, "No published testimonials yet.")}
   ${section("Rejected", rejected, "None.")}

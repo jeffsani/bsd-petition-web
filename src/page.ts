@@ -420,19 +420,16 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
 </section>
 </main>
 <aside class="sidebar">
-  <div class="sidebar-card">
-    <h3>Share This Petition</h3>
-    <ul class="share-links">
-      <li><a id="share-fb" target="_blank" rel="noopener">Share on Facebook</a></li>
-      <li><a id="share-x" target="_blank" rel="noopener">Share on X (Twitter)</a></li>
-      <li><a id="share-email">Share by Email</a></li>
-      <li><a id="share-sms">Share by Text</a></li>
-      <li><button type="button" id="share-copy" class="share-copy">Copy petition link</button></li>
-    </ul>
-    <p class="sidebar-note">Read what neighbors are saying in <a href="#voices">Community Voices</a> below.</p>
-  </div>
   ${renderNews(news)}
 </aside>
+</div>
+
+<div class="share-rail" role="group" aria-label="Share this petition">
+  <a id="share-fb" target="_blank" rel="noopener" title="Share on Facebook" aria-label="Share on Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5h1.9V4.9c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4V11H8v3h2.8v8h2.7z"/></svg></a>
+  <a id="share-x" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.9 3H21l-6.8 7.8L22.2 21h-6.3l-4.9-6.4L5.4 21H2.2l7.3-8.3L2 3h6.4l4.4 5.9L17.9 3zm-1.1 16.1h1.7L7.5 4.8H5.7l11.1 14.3z"/></svg></a>
+  <a id="share-email" title="Share by email" aria-label="Share by email"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1zm8 7.4L5.1 7h13.8L12 12.4zM5 8.3V17h14V8.3l-7 5.7-7-5.7z"/></svg></a>
+  <a id="share-sms" title="Share by text message" aria-label="Share by text message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a1 1 0 011 1v13a1 1 0 01-1 1H8l-5 4V4a1 1 0 011-1zm3 7v2h2v-2H7zm4 0v2h2v-2h-2zm4 0v2h2v-2h-2z"/></svg></a>
+  <button type="button" id="share-copy" class="share-copy" title="Copy petition link" aria-label="Copy petition link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h11a1 1 0 011 1v13h-2V5H8V3zM5 7h11a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V8a1 1 0 011-1zm1 2v11h9V9H6z"/></svg></button>
 </div>
 
 <a href="#top" class="back-to-top" aria-label="Back to top">&uarr;</a>
@@ -461,7 +458,16 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
   if (sms) sms.href = 'sms:?&body=' + enc(shareText + ' ' + pageUrl);
   var copyBtn = document.getElementById('share-copy');
   if (copyBtn) copyBtn.addEventListener('click', function () {
-    function done() { copyBtn.textContent = 'Link copied!'; setTimeout(function () { copyBtn.textContent = 'Copy petition link'; }, 2000); }
+    function done() {
+      copyBtn.classList.add('copied');
+      copyBtn.title = 'Link copied!';
+      copyBtn.setAttribute('aria-label', 'Link copied!');
+      setTimeout(function () {
+        copyBtn.classList.remove('copied');
+        copyBtn.title = 'Copy petition link';
+        copyBtn.setAttribute('aria-label', 'Copy petition link');
+      }, 2000);
+    }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(pageUrl).then(done, done);
     } else {
