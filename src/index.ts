@@ -171,6 +171,7 @@ adminApp.get("/", async (c) => {
     renderAdmin({
       key: c.req.query("key") ?? "",
       authedAs: c.get("adminWho"),
+      accessTeamDomain: c.env.ACCESS_TEAM_DOMAIN,
       signatureCount: parseInt(countRaw ?? "0", 10) || 0,
       signatures,
       pending: testimonials.filter((t) => t.status === "pending"),

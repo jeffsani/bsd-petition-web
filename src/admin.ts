@@ -53,6 +53,7 @@ function sigTable(records: SignatureRecord[]): string {
 export function renderAdmin(opts: {
   key: string;
   authedAs: string;
+  accessTeamDomain?: string;
   signatureCount: number;
   signatures: SignatureRecord[];
   pending: TestimonialRecord[];
@@ -60,7 +61,11 @@ export function renderAdmin(opts: {
   rejected: TestimonialRecord[];
   flash?: string;
 }): string {
-  const { key, authedAs, signatureCount, signatures, pending, approved, rejected, flash } = opts;
+  const { key, authedAs, accessTeamDomain, signatureCount, signatures, pending, approved, rejected, flash } = opts;
+  // Access sessions end at the team-domain logout endpoint; key-auth just drops the key.
+  const logoutHref = authedAs === "admin-key"
+    ? "/"
+    : `${(accessTeamDomain ?? "").replace(/\/$/, "")}/cdn-cgi/access/logout`;
   const section = (title: string, items: TestimonialRecord[], empty: string) => `
   <section class="adm-section">
     <h2>${title} <span class="adm-count">${items.length}</span></h2>
@@ -116,6 +121,7 @@ export function renderAdmin(opts: {
     <a href="/export?key=${encodeURIComponent(key)}">Export CSV</a>
     <a href="/export?key=${encodeURIComponent(key)}&format=json">Export JSON</a>
     <a href="https://homeworkmatters.bellinghampetitions.org" target="_blank" rel="noopener">View site &rarr;</a>
+    <a href="${esc(logoutHref)}">Log out</a>
   </div>
 </div>
 <div class="adm-wrap">
