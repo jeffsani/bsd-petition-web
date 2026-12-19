@@ -1,8 +1,40 @@
 import type { NewsItem } from "./news";
+import { publicUrl, spanishSections, translate, type Locale } from "./i18n";
+
+function languageSwitch(locale: Locale, path: string): string {
+  return `<div class="language-switch" role="group" aria-label="${translate(locale, "Language", "Idioma")}">${(["en", "es"] as const).map((lang) => `<a class="language-option" href="${publicUrl(path, lang)}" lang="${lang}" hreflang="${lang}"${locale === lang ? ' aria-current="true"' : ""}>${lang === "en" ? "English" : "Español"}</a>`).join('<span aria-hidden="true"> / </span>')}</div>`;
+}
+
+function js(value: string): string {
+  return JSON.stringify(value).replace(/</g, "\\u003c");
+}
+
+function clientSetup(locale: Locale): string {
+  return `var locale = ${js(locale)};
+  document.querySelectorAll('.language-option').forEach(function (link) {
+    link.addEventListener('click', function () { link.hash = location.hash; });
+  });
+  document.querySelectorAll('form input, form select, form textarea').forEach(function (field) {
+    field.addEventListener('input', function () { field.setCustomValidity(''); });
+    field.addEventListener('change', function () { field.setCustomValidity(''); });
+    field.addEventListener('invalid', function () {
+      if (field.validity.customError) return;
+      var message = field.validity.valueMissing ? ${js(translate(locale, "Please complete this required field.", "Complete este campo obligatorio."))}
+        : field.validity.typeMismatch ? ${js(translate(locale, "Please enter a valid email address.", "Ingrese un correo electrónico válido."))}
+        : ${js(translate(locale, "Please check this field's value and length.", "Revise el valor y la longitud de este campo."))};
+      field.setCustomValidity(message);
+    });
+  });`;
+}
+
+function displayRelationship(value: string, locale: Locale): string {
+  const labels: Record<string, string> = { "Parent/Guardian": "Madre, padre o tutor", Educator: "Educador/a", Student: "Estudiante", "Community Member": "Miembro de la comunidad" };
+  return locale === "es" ? labels[value] ?? value : value;
+}
 import { BPS_SCHOOLS, GRADE_LEVELS } from "./signing";
 
-function checkboxGrid(name: string, options: { value: string; label: string }[], scroll = false): string {
-  return `<div class="check-grid${scroll ? " check-grid-scroll" : ""}" role="group" aria-label="${name}">${options
+function checkboxGrid(name: string, options: { value: string; label: string }[], scroll = false, label = name): string {
+  return `<div class="check-grid${scroll ? " check-grid-scroll" : ""}" role="group" aria-label="${esc(label)}">${options
     .map(
       (o) =>
         `<label class="checkbox"><input type="checkbox" name="${name}" value="${esc(o.value)}"><span>${esc(o.label)}</span></label>`
@@ -15,6 +47,7 @@ export interface PublicTestimonial {
   relationship: string;
   text: string;
   submittedAt: string;
+  anonymous?: boolean;
 }
 
 function esc(s: string): string {
@@ -30,36 +63,36 @@ function src(url: string, label?: string): string {
   return ` <a class="cite" href="${url}" target="_blank" rel="noopener">[${label ?? "source"}]</a>`;
 }
 
-function renderTestimonialCard(t: PublicTestimonial, hidden = false): string {
+function renderTestimonialCard(t: PublicTestimonial, locale: Locale, hidden = false): string {
   const date = new Date(t.submittedAt);
   const when = isNaN(date.getTime())
     ? ""
-    : date.toLocaleDateString("en-US", { month: "short", year: "numeric" });
-  const meta = [esc(t.relationship), when].filter(Boolean).join(" · ");
+    : date.toLocaleDateString(locale === "es" ? "es-US" : "en-US", { month: "short", year: "numeric" });
+  const meta = [esc(displayRelationship(t.relationship, locale)), when].filter(Boolean).join(" · ");
   return `<figure class="voice-card"${hidden ? ' aria-hidden="true"' : ""}>
   <blockquote>${esc(t.text)}</blockquote>
-  <figcaption>${esc(t.name)}${meta ? `<span class="voice-meta">${meta}</span>` : ""}</figcaption>
+  <figcaption>${esc(t.anonymous ? translate(locale, "Anonymous", "Anónimo/a") : t.name)}${meta ? `<span class="voice-meta">${meta}</span>` : ""}</figcaption>
 </figure>`;
 }
 
-function renderTestimonials(testimonials: PublicTestimonial[], panelClass = "voices-panel"): string {
+function renderTestimonials(testimonials: PublicTestimonial[], locale: Locale, panelClass = "voices-panel"): string {
   if (testimonials.length === 0) {
-    return `<p class="sidebar-note">No stories published yet. Be the first to share your family's experience.</p>`;
+    return `<p class="sidebar-note">${translate(locale, "No stories published yet. Be the first to share your family's experience.", "Aún no hay experiencias publicadas. Sea la primera persona en compartir la de su familia.")}</p>`;
   }
   return `<div class="${panelClass}">${testimonials
-    .map((t) => renderTestimonialCard(t))
+    .map((t) => renderTestimonialCard(t, locale))
     .join("\n")}</div>`;
 }
 
-function renderNews(items: NewsItem[]): string {
+function renderNews(items: NewsItem[], locale: Locale): string {
   return `<div class="sidebar-card">
-    <h3>In the News: Bellingham Schools</h3>
+    <h3>${translate(locale, "In the News: Bellingham Schools", "En las noticias: escuelas de Bellingham")}</h3>
     <ul class="related-links news-links">${items
       .map((n) => {
         const d = new Date(n.date);
         const when = isNaN(d.getTime())
           ? ""
-          : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+          : d.toLocaleDateString(locale === "es" ? "es-US" : "en-US", { month: "short", day: "numeric", year: "numeric" });
         return `<li>
         <a href="${esc(n.url)}" target="_blank" rel="noopener">
           ${esc(n.title)}
@@ -68,87 +101,92 @@ function renderNews(items: NewsItem[]): string {
       </li>`;
       })
       .join("\n")}</ul>
-    <p class="sidebar-note">Recent education coverage from local outlets.</p>
+    <p class="sidebar-note">${translate(locale, "Recent education coverage from local outlets.", "Noticias recientes sobre educación de medios locales. Titulares en su idioma original.")}</p>
   </div>`;
 }
 
-export function renderPage(turnstileEnabled: boolean, turnstileSiteKey: string, testimonials: PublicTestimonial[] = [], news: NewsItem[] = []): string {
+export function renderPage(turnstileEnabled: boolean, turnstileSiteKey: string, testimonials: PublicTestimonial[] = [], news: NewsItem[] = [], locale: Locale = "en"): string {
+  const t = (en: string, es: string) => translate(locale, en, es);
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${locale}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Restore Meaningful K-12 Homework - Bellingham Public Schools Petition</title>
-<meta name="description" content="Community petition urging Bellingham Public Schools to revise Procedure 2420 and restore meaningful, grade-appropriate homework and accountability standards across K-12.">
+<title>${t("Restore Meaningful K-12 Homework - Bellingham Public Schools Petition", "Restablecer tareas significativas de kínder al grado 12 - Petición de Bellingham Public Schools")}</title>
+<meta name="description" content="${t("Community petition urging Bellingham Public Schools to revise Procedure 2420 and restore meaningful, grade-appropriate homework and accountability standards across K-12.", "Petición comunitaria para que Bellingham Public Schools revise el Procedimiento 2420 y restablezca tareas significativas y responsabilidad académica de kínder al grado 12.")}">
 <link rel="preload" as="image" href="/images/hero-school.jpg">
 <link rel="stylesheet" href="/styles.css">
 ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : ''}
 </head>
 <body>
 <nav class="nav">
-  <a class="nav-brand" href="#top">BPS Homework Petition</a>
+  <a class="nav-brand" href="#top">${t("BPS Homework Petition", "Petición sobre tareas de BPS")}</a>
   <div class="nav-links">
-    <a href="#petition">The Petition</a>
-    <a href="#data">The Data</a>
-    <a href="/share">Share Your Story</a>
-    <a href="#requests">Our Requests</a>
-    <a href="#sign" class="nav-cta">Sign Now</a>
+    <a href="#petition">${t("The Petition", "La petición")}</a>
+    <a href="#data">${t("The Data", "Los datos")}</a>
+    <a href="${publicUrl("/share", locale)}">${t("Share Your Story", "Comparta su experiencia")}</a>
+    <a href="#requests">${t("Our Requests", "Solicitudes")}</a>
+    <a href="#sign" class="nav-cta">${t("Sign Now", "Firmar")}</a>
+    ${languageSwitch(locale, "/")}
   </div>
 </nav>
 
 <header class="hero" id="top">
   <div class="hero-inner">
-    <p class="hero-kicker">Bellingham Public Schools &middot; Community Petition</p>
-    <h1>Restore Meaningful K-12 Homework and Accountability Standards</h1>
-    <p class="hero-sub">A petition to the Bellingham Public Schools Board of Directors and Superintendent Dr.&nbsp;Greg Baker to revisit and revise Procedure&nbsp;2420 (Grading and Progress Reports) — restoring grade-appropriate homework on a graduated scale, from nightly shared reading in kindergarten to real coursework in high school.</p>
+    <p class="hero-kicker">Bellingham Public Schools &middot; ${t("Community Petition", "Petición comunitaria")}</p>
+    <h1>${t("Restore Meaningful K-12 Homework and Accountability Standards", "Restablecer tareas significativas y estándares de responsabilidad de kínder al grado 12")}</h1>
+    <p class="hero-sub">${t("A petition to the Bellingham Public Schools Board of Directors and Superintendent Dr.&nbsp;Greg Baker to revisit and revise Procedure&nbsp;2420 (Grading and Progress Reports) — restoring grade-appropriate homework on a graduated scale, from nightly shared reading in kindergarten to real coursework in high school.", "Una petición a la Junta Directiva de Bellingham Public Schools y al superintendente Dr.&nbsp;Greg Baker para reconsiderar y revisar el Procedimiento&nbsp;2420 (Calificaciones e informes de progreso), restableciendo tareas adecuadas a cada grado de manera gradual, desde la lectura compartida cada noche en kínder hasta trabajos académicos en la preparatoria.")}</p>
     <div class="hero-actions">
-      <a href="#petition" class="btn btn-ghost">Read the Full Petition</a>
-      <a href="#sign" class="btn btn-primary">Sign the Petition</a>
+      <a href="#petition" class="btn btn-ghost">${t("Read the Full Petition", "Leer la petición completa")}</a>
+      <a href="#sign" class="btn btn-primary">${t("Sign the Petition", "Firmar la petición")}</a>
     </div>
     <div class="signature-counter">
       <span class="counter-number" id="sig-count">&hellip;</span>
-      <span class="counter-label">community members have signed</span>
+      <span class="counter-label">${t("community members have signed", "miembros de la comunidad han firmado")}</span>
     </div>
   </div>
 </header>
 
 <div class="layout">
 <aside class="left-rail">
-<nav class="section-nav" aria-label="Petition sections">
-  <p class="section-nav-title">In this petition</p>
-  <a href="#petition"><span>01</span>Petition</a>
-  <a href="#background"><span>02</span>Background</a>
-  <a href="#data"><span>03</span>Data</a>
-  <a href="#research"><span>04</span>Research</a>
-  <a href="#enrollment"><span>05</span>Enrollment</a>
-  <a href="#impacts"><span>06</span>Impacts</a>
-  <a href="#requests"><span>07</span>Requests</a>
-  <a href="#sign"><span>08</span>Sign</a>
-  <a href="#voices"><span>09</span>Voices</a>
-  <a href="#top" class="section-nav-top">Back to top</a>
+<nav class="section-nav" aria-label="${t("Petition sections", "Secciones de la petición")}">
+  <p class="section-nav-title">${t("In this petition", "En esta petición")}</p>
+  <a href="#petition"><span>01</span>${t("Petition", "Petición")}</a>
+  <a href="#background"><span>02</span>${t("Background", "Antecedentes")}</a>
+  <a href="#data"><span>03</span>${t("Data", "Datos")}</a>
+  <a href="#research"><span>04</span>${t("Research", "Investigación")}</a>
+  <a href="#enrollment"><span>05</span>${t("Enrollment", "Matrícula")}</a>
+  <a href="#impacts"><span>06</span>${t("Impacts", "Impactos")}</a>
+  <a href="#requests"><span>07</span>${t("Requests", "Solicitudes")}</a>
+  <a href="#sign"><span>08</span>${t("Sign", "Firmar")}</a>
+  <a href="#voices"><span>09</span>${t("Voices", "Voces")}</a>
+  <a href="#top" class="section-nav-top">${t("Back to top", "Volver arriba")}</a>
 </nav>
 <div class="sidebar-card left-related">
-  <h3>Related Petitions</h3>
+  <h3>${t("Related Petitions", "Peticiones relacionadas")}</h3>
   <ul class="related-links">
     <li>
       <a href="https://www.change.org/p/vote-of-no-confidence-in-bellingham-public-schools-superintendent-greg-baker" target="_blank" rel="noopener">
-        Vote of No Confidence in BPS Superintendent Greg Baker
+        ${t("Vote of No Confidence in BPS Superintendent Greg Baker", "Voto de censura al superintendente de BPS Greg Baker")}
         <span class="src">change.org</span>
       </a>
     </li>
   </ul>
-  <p class="sidebar-note">Community petitions run independently of this site.</p>
+  <p class="sidebar-note">${t("Community petitions run independently of this site.", "Las peticiones comunitarias se gestionan de forma independiente de este sitio.")}</p>
 </div>
 </aside>
 <main>
 <section class="section" id="petition">
-  <h2><span class="sec-num">1</span> Petition Statement &amp; Call to Action</h2>
+  <h2><span class="sec-num">1</span> ${t("Petition Statement &amp; Call to Action", "Declaración de la petición y llamado a la acción")}</h2>
+  ${locale === "es" ? spanishSections.petition : `
   <p>We, the undersigned parents, guardians, and community members of Bellingham Public Schools (BPS), respectfully petition the Board of Directors and Superintendent Dr. Greg Baker to revisit and revise Bellingham Public Schools <a href="https://www.bellinghamschools.org/school-board/policies-procedures/policy-details/~board/policies-procedures/post/2420-procedure-grading-and-progress-reports" target="_blank" rel="noopener">Procedure 2420, Grading and Progress Reports</a>. Specifically, we urge the district to restore structured, required homework scaled gradually by grade (from nightly shared reading in kindergarten to substantial coursework in high school) alongside meaningful accountability for student practice, task completion, and timeliness across grades K-12.</p>
   <p>Eliminating graded and required homework, while removing behavioral accountability for effort, completion, and deadlines, places students at risk of long-term academic setbacks. Without regular independent practice and clear expectations for responsibility, students lose vital opportunities to build the study habits, self-discipline, and foundational mastery required for higher education, career readiness, and civic life. Shifting away from rigorous, transparent academic standards also erodes community confidence in our public schools at a critical moment for the district.</p>
+  `}
 </section>
 
 <section class="section" id="background">
-  <h2><span class="sec-num">2</span> Background: What the Policy Says &amp; Why the District Adopted It</h2>
+  <h2><span class="sec-num">2</span> ${t("Background: What the Policy Says &amp; Why the District Adopted It", "Antecedentes: qué dice la política y por qué la adoptó el distrito")}</h2>
+  ${locale === "es" ? spanishSections.background : `
   <p>Under <a href="https://www.bellinghamschools.org/school-board/policies-procedures/policy-details/~board/policies-procedures/post/2420-procedure-grading-and-progress-reports" target="_blank" rel="noopener">Procedure 2420 (updated October 16, 2025)</a>, Bellingham Public Schools instituted sweeping changes to how student work is evaluated and reported:</p>
   <ul>
     <li><strong>Grades based on summative tasks, not homework and practice:</strong> The procedure directs teachers not to assign points to homework or daily practice. Teachers are instructed to provide only ungraded feedback on practice work, reserving grades strictly for summative tasks such as quizzes, exams, projects, labs, and exit slips.</li>
@@ -169,10 +207,12 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
   <div class="callout">
     <strong>Transparency Action Request:</strong> As part of this petition, we formally request that the district publicly release any parent, student, or teacher survey data collected prior to adopting Procedure 2420 (including complete question wording, sample sizes, and response rates) through formal public comment or pursuant to the Washington Public Records Act (RCW 42.56).
   </div>
+  `}
 </section>
 
 <section class="section" id="data">
-  <h2><span class="sec-num">3</span> Supporting Data &amp; Community Context</h2>
+  <h2><span class="sec-num">3</span> ${t("Supporting Data &amp; Community Context", "Datos de respaldo y contexto de la comunidad")}</h2>
+  ${locale === "es" ? spanishSections.data : `
   <p>In presenting district trends alongside grading policy changes, we explicitly recognize that <strong>correlation does not prove causation</strong>. Enrollment shifts, attendance patterns, and standardized assessment outcomes are shaped by many overlapping variables, including post-pandemic educational disruption, regional birth rates, local housing affordability, and state funding formulas. However, these verified indicators demonstrate why this is precisely the wrong time to lower academic expectations or remove structured independent practice.</p>
 
   <div class="table-wrap">
@@ -245,10 +285,12 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
       <li><strong>How to Track Going Forward:</strong> The most meaningful benchmark for evaluating Procedure 2420 will be <strong>year-over-year change</strong>, monitoring whether Bellingham's Math and ELA proficiency gains lag behind the state average and peer districts in the 2026-27 and 2027-28 testing cycles.</li>
     </ul>
   </div>
+  `}
 </section>
 
 <section class="section" id="research">
-  <h2><span class="sec-num">4</span> What the Research Says About Homework &amp; Achievement</h2>
+  <h2><span class="sec-num">4</span> ${t("What the Research Says About Homework &amp; Achievement", "Qué dice la investigación sobre las tareas y el rendimiento")}</h2>
+  ${locale === "es" ? spanishSections.research : `
   <p>The district's rationale for de-coupling homework from grades rests on equity concerns. But decades of peer-reviewed research point the other direction: structured practice is one of the most reliable levers schools have for improving achievement, especially in math and especially for students who lack academic support at home.</p>
   <ul>
     <li><strong>Meta-analysis of ~60 studies (Cooper, Robinson &amp; Patall, 2006, <em>Review of Educational Research</em>):</strong> Found "generally consistent evidence for a positive influence of homework on achievement." Practice assignments improved scores on class tests at <em>all</em> grade levels, with effects strongest in grades 7-12. In 35 correlational studies, about 77% showed a positive homework-achievement link.${src("https://journals.sagepub.com/doi/10.3102/00346543076001001")}</li>
@@ -274,10 +316,12 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
   </div>
   <p class="note">This scale is deliberately conservative. It sits below what many families already provide through tutors, private schools, and enrichment programs, and well below the unstructured screen time the average American child logs each evening.</p>
   <p class="note"><em>Honesty note:</em> This research establishes that homework supports achievement; it does not by itself prove Procedure 2420 caused any specific local outcome. That is why the Requests below focus on restoring practice and tracking results over multiple testing cycles.</p>
+  `}
 </section>
 
 <section class="section" id="enrollment">
-  <h2><span class="sec-num">5</span> Enrollment Decline &amp; the Rise of Alternatives in Whatcom County</h2>
+  <h2><span class="sec-num">5</span> ${t("Enrollment Decline &amp; the Rise of Alternatives in Whatcom County", "Descenso de matrícula y crecimiento de alternativas en Whatcom")}</h2>
+  ${locale === "es" ? spanishSections.enrollment : `
   <p>Whatcom and Skagit public schools enrolled roughly 4,000 fewer K-12 students in 2025 than in 2019. According to local reporting, much of that decline likely reflects lower birth rates now reaching kindergarten classrooms — not families leaving. Still, a measurable share is explained by growth in alternatives: private school enrollment is up about 25% countywide and homeschooling remains above pre-pandemic levels.</p>
   <div class="table-wrap">
     <table>
@@ -296,10 +340,12 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
   <div class="callout">
     <p><strong>Why this matters:</strong> Families leave public schools for many reasons — demographics, housing costs, religion, and academic preferences among them. Regardless of cause, each student who leaves represents lost enrollment funding. The district's own demographer has noted that private enrollment in Bellingham "is higher than it was prior to the start of the pandemic." Restoring visible academic rigor and accountability is one of the most direct ways the district can rebuild family confidence and compete for enrollment.</p>
   </div>
+  `}
 </section>
 
 <section class="section" id="impacts">
-  <h2><span class="sec-num">6</span> Broader Impacts of Eliminating Required Homework</h2>
+  <h2><span class="sec-num">6</span> ${t("Broader Impacts of Eliminating Required Homework", "Impactos más amplios de eliminar las tareas obligatorias")}</h2>
+  ${locale === "es" ? spanishSections.impacts : `
   <p>Removing structured homework and formative accountability affects students across every grade level in four critical ways:</p>
   <div class="impact-grid">
     <div class="impact-card">
@@ -319,10 +365,12 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
       <p>Regular, meaningful homework provides parents and guardians with a clear, timely window into what their child is learning and whether they are struggling, allowing families to intervene early, well before a high-stakes summative exam occurs.</p>
     </div>
   </div>
+  `}
 </section>
 
 <section class="section" id="requests">
-  <h2><span class="sec-num">7</span> Our Specific Requests to the Board</h2>
+  <h2><span class="sec-num">7</span> ${t("Our Specific Requests to the Board", "Nuestras solicitudes específicas a la Junta")}</h2>
+  ${locale === "es" ? spanishSections.requests : `
   <p>We respectfully urge the Bellingham Public Schools Board of Directors to take the following four actions:</p>
   <ol class="requests">
     <li><strong>Revise Procedure 2420:</strong> Amend the procedure to restore clear homework guidelines on a graduated scale: nightly shared reading (no written homework) in kindergarten, roughly 10 minutes per night per grade level through elementary school (per the NEA/PTA-endorsed "10-minute rule"), and structured skill practice with clear deadline expectations in middle and high school.</li>
@@ -330,142 +378,141 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
     <li><strong>Publish Transparency Data:</strong> Publicly release any parent, student, or staff survey results used to justify Procedure 2420, together with longitudinal district Math and ELA assessment trends prior to and following policy implementation.</li>
     <li><strong>Convene a Balanced Parent-Teacher Task Force:</strong> Establish a representative task force comprising parents, guardians, and educators across elementary, middle, and high schools to recommend practical, transparent homework and grading guidelines ahead of the upcoming school year.</li>
   </ol>
+  `}
 </section>
 
 <section class="section sign-section" id="sign">
-  <h2><span class="sec-num">8</span> Sign the Petition</h2>
-  <p>To maximize participation across the community, signatures for this petition are collected electronically. Your typed name, combined with your consent below, serves as your legally binding electronic signature under the federal ESIGN Act and Washington's Uniform Electronic Transactions Act (RCW 1.80).</p>
+  <h2><span class="sec-num">8</span> ${t("Sign the Petition", "Firmar la petición")}</h2>
+  <p>${t("To maximize participation across the community, signatures for this petition are collected electronically. Your typed name, combined with your consent below, serves as your legally binding electronic signature under the federal ESIGN Act and Washington's Uniform Electronic Transactions Act (RCW 1.80).", "Para facilitar la participación de toda la comunidad, las firmas de esta petición se recogen electrónicamente. Su nombre escrito, junto con el consentimiento que otorgue a continuación, constituye su firma electrónica legalmente vinculante conforme a la ley federal ESIGN y la Ley Uniforme de Transacciones Electrónicas de Washington (RCW 1.80).")}</p>
 
   <form id="sign-form" class="sign-form" novalidate>
     <div class="form-row">
       <div class="field">
-        <label for="name">Full Legal Name <span class="req">*</span></label>
-        <input type="text" id="name" name="name" required autocomplete="name" maxlength="120" placeholder="Your full legal name">
-        <p class="hint">Your typed name will be recorded as your electronic signature: <code>/s/ Your Name</code></p>
+        <label for="name">${t("Full Legal Name", "Nombre legal completo")} <span class="req">*</span></label>
+        <input type="text" id="name" name="name" required autocomplete="name" maxlength="120" placeholder="${t("Your full legal name", "Su nombre legal completo")}">
+        <p class="hint">${t("Your typed name will be recorded as your electronic signature:", "Su nombre escrito se registrará como su firma electrónica:")} <code>/s/ ${t("Your Name", "Su nombre")}</code></p>
       </div>
       <div class="field">
-        <label for="email">Email Address <span class="req">*</span></label>
-        <input type="email" id="email" name="email" required autocomplete="email" maxlength="200" placeholder="you@example.com">
-        <p class="hint">Required for verification; kept confidential and never published.</p>
+        <label for="email">${t("Email Address", "Correo electrónico")} <span class="req">*</span></label>
+        <input type="email" id="email" name="email" required autocomplete="email" maxlength="200" placeholder="${t("you@example.com", "usted@example.com")}">
+        <p class="hint">${t("Required for verification; kept confidential and never published.", "Obligatorio para la verificación; se mantiene confidencial y nunca se publica.")}</p>
       </div>
     </div>
     <div class="form-row">
       <div class="field">
-        <label for="relationship">Relationship to District <span class="req">*</span></label>
+        <label for="relationship">${t("Relationship to District", "Relación con el distrito")} <span class="req">*</span></label>
         <select id="relationship" name="relationship" required>
-          <option value="">Select one…</option>
-          <option value="Parent/Guardian">Parent/Guardian</option>
-          <option value="Educator">Educator</option>
-          <option value="Student">Student</option>
-          <option value="Community Member">Community Member</option>
+          <option value="">${t("Select one…", "Seleccione una opción…")}</option>
+          ${["Parent/Guardian", "Educator", "Student", "Community Member"].map((value) => `<option value="${value}">${displayRelationship(value, locale)}</option>`).join("")}
         </select>
       </div>
       <div class="field">
-        <label for="zip">ZIP Code</label>
+        <label for="zip">${t("ZIP Code", "Código postal")}</label>
         <input type="text" id="zip" name="zip" inputmode="numeric" maxlength="10" placeholder="98225">
-        <p class="hint">Optional; helps confirm local residency.</p>
+        <p class="hint">${t("Optional; helps confirm local residency.", "Opcional; ayuda a confirmar la residencia local.")}</p>
       </div>
     </div>
     <div class="field">
-      <span class="field-label">School(s) Attended</span>
-      ${checkboxGrid("schools", BPS_SCHOOLS.map((s) => ({ value: s, label: s })), true)}
-      <p class="hint">Select all that apply (optional).</p>
+      <span class="field-label">${t("School(s) Attended", "Escuela(s) a las que asiste")}</span>
+      ${checkboxGrid("schools", BPS_SCHOOLS.map((s) => ({ value: s, label: s === "Other / Not a BPS school" ? t(s, "Otra / No es una escuela de BPS") : s })), true, t("Schools", "Escuelas"))}
+      <p class="hint">${t("Select all that apply (optional).", "Seleccione todas las opciones que correspondan (opcional).")}</p>
     </div>
     <div class="field">
-      <span class="field-label">Grade Level(s)</span>
-      ${checkboxGrid("grades", GRADE_LEVELS.map((g) => ({ value: g, label: g === "K" ? "Kindergarten" : `Grade ${g}` })))}
-      <p class="hint">Select all that apply (optional).</p>
+      <span class="field-label">${t("Grade Level(s)", "Grado(s)")}</span>
+      ${checkboxGrid("grades", GRADE_LEVELS.map((g) => ({ value: g, label: g === "K" ? t("Kindergarten", "Kínder") : `${t("Grade", "Grado")} ${g}` })), false, t("Grades", "Grados"))}
+      <p class="hint">${t("Select all that apply (optional).", "Seleccione todas las opciones que correspondan (opcional).")}</p>
     </div>
     <div class="field">
-      <label for="comment">Optional Comment</label>
-      <textarea id="comment" name="comment" rows="3" maxlength="1000" placeholder="Brief note on why this issue matters to your family (kept private)"></textarea>
+      <label for="comment">${t("Optional Comment", "Comentario opcional")}</label>
+      <textarea id="comment" name="comment" rows="3" maxlength="1000" placeholder="${t("Brief note on why this issue matters to your family (kept private)", "Explique brevemente por qué este tema importa a su familia (se mantiene privado)")}"></textarea>
     </div>
 
     <div class="consent-box">
       <label class="checkbox">
         <input type="checkbox" id="consent_petition" name="consent_petition" required>
-        <span>By checking this box and submitting this form, I affirm my support for restoring meaningful K-12 homework, structured academic practice, and student accountability standards in Bellingham Public Schools. <span class="req">*</span></span>
+        <span>${t("By checking this box and submitting this form, I affirm my support for restoring meaningful K-12 homework, structured academic practice, and student accountability standards in Bellingham Public Schools.", "Al marcar esta casilla y enviar este formulario, afirmo mi apoyo al restablecimiento de tareas significativas, práctica académica estructurada y estándares de responsabilidad estudiantil de kínder al grado 12 en Bellingham Public Schools.")} <span class="req">*</span></span>
       </label>
       <label class="checkbox">
         <input type="checkbox" id="consent_esign" name="consent_esign" required>
-        <span>I consent to sign this petition electronically and intend for my typed name above to serve as my legally binding electronic signature, pursuant to the federal ESIGN Act and RCW 1.80 (Washington UETA). <span class="req">*</span></span>
+        <span>${t("I consent to sign this petition electronically and intend for my typed name above to serve as my legally binding electronic signature, pursuant to the federal ESIGN Act and RCW 1.80 (Washington UETA).", "Consiento en firmar esta petición electrónicamente y tengo la intención de que mi nombre escrito arriba constituya mi firma electrónica legalmente vinculante, conforme a la ley federal ESIGN y RCW 1.80 (UETA de Washington).")} <span class="req">*</span></span>
       </label>
     </div>
 
     <div class="hp" aria-hidden="true">
-      <label>Leave this field blank<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+      <label>${t("Leave this field blank", "Deje este campo vacío")}<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
     </div>
 
-    ${turnstileEnabled ? `<div class="cf-turnstile" data-sitekey="${turnstileSiteKey}"></div>` : ''}
+    ${turnstileEnabled ? `<div class="cf-turnstile" data-sitekey="${esc(turnstileSiteKey)}" data-language="${locale}"></div>` : ''}
 
-    <button type="submit" class="btn btn-primary btn-large" id="submit-btn">Sign the Petition</button>
+    <button type="submit" class="btn btn-primary btn-large" id="submit-btn">${t("Sign the Petition", "Firmar la petición")}</button>
     <p id="form-msg" class="form-msg" role="status" aria-live="polite"></p>
   </form>
 
   <div id="sign-success" class="sign-success" hidden>
-    <h3>Thank you for signing!</h3>
-    <p>Your signature has been recorded as <code id="sig-as"></code> with a timestamp and audit record. Please share this petition with other Bellingham families.</p>
+    <h3>${t("Thank you for signing!", "¡Gracias por firmar!")}</h3>
+    <p>${t("Your signature has been recorded as", "Su firma se ha registrado como")} <code id="sig-as"></code> ${t("with a timestamp and audit record. Please share this petition with other Bellingham families.", "con fecha, hora y registro de auditoría. Comparta esta petición con otras familias de Bellingham.")}</p>
     <div class="signature-counter inline">
       <span class="counter-number" id="sig-count-2">&hellip;</span>
-      <span class="counter-label">total signatures</span>
+      <span class="counter-label">${t("total signatures", "firmas en total")}</span>
     </div>
   </div>
 </section>
 
 <section class="section" id="voices">
-  <h2><span class="sec-num">9</span> Community Voices</h2>
-  <p>Comments and stories from Bellingham parents, educators, and students. Submissions are reviewed by petition organizers before publication; you may post your name or remain anonymous.</p>
-  ${renderTestimonials(testimonials, "voices-grid")}
-  <p style="margin-top:1.2rem"><a class="btn btn-primary" href="/share">Share Your Story</a></p>
+  <h2><span class="sec-num">9</span> ${t("Community Voices", "Voces de la comunidad")}</h2>
+  <p>${t("Comments and stories from Bellingham parents, educators, and students. Submissions are reviewed by petition organizers before publication; you may post your name or remain anonymous.", "Comentarios y experiencias de familias, educadores y estudiantes de Bellingham. Los organizadores revisan las contribuciones antes de publicarlas; puede publicar su nombre o permanecer en el anonimato. Las experiencias se muestran en su idioma original.")}</p>
+  ${renderTestimonials(testimonials, locale, "voices-grid")}
+  <p style="margin-top:1.2rem"><a class="btn btn-primary" href="${publicUrl("/share", locale)}">${t("Share Your Story", "Comparta su experiencia")}</a></p>
 </section>
 </main>
 <aside class="sidebar">
-  ${renderNews(news)}
+  ${renderNews(news, locale)}
 </aside>
 </div>
 
-<div class="share-rail" role="group" aria-label="Share this petition">
-  <a id="share-fb" target="_blank" rel="noopener" title="Share on Facebook" aria-label="Share on Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5h1.9V4.9c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4V11H8v3h2.8v8h2.7z"/></svg></a>
-  <a id="share-x" target="_blank" rel="noopener" title="Share on X" aria-label="Share on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.9 3H21l-6.8 7.8L22.2 21h-6.3l-4.9-6.4L5.4 21H2.2l7.3-8.3L2 3h6.4l4.4 5.9L17.9 3zm-1.1 16.1h1.7L7.5 4.8H5.7l11.1 14.3z"/></svg></a>
-  <a id="share-email" title="Share by email" aria-label="Share by email"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1zm8 7.4L5.1 7h13.8L12 12.4zM5 8.3V17h14V8.3l-7 5.7-7-5.7z"/></svg></a>
-  <a id="share-sms" title="Share by text message" aria-label="Share by text message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a1 1 0 011 1v13a1 1 0 01-1 1H8l-5 4V4a1 1 0 011-1zm3 7v2h2v-2H7zm4 0v2h2v-2h-2zm4 0v2h2v-2h-2z"/></svg></a>
-  <button type="button" id="share-copy" class="share-copy" title="Copy petition link" aria-label="Copy petition link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h11a1 1 0 011 1v13h-2V5H8V3zM5 7h11a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V8a1 1 0 011-1zm1 2v11h9V9H6z"/></svg></button>
+<div class="share-rail" role="group" aria-label="${t("Share this petition", "Compartir esta petición")}">
+  <a id="share-fb" target="_blank" rel="noopener" title="${t('Share on Facebook', 'Compartir en Facebook')}" aria-label="${t('Share on Facebook', 'Compartir en Facebook')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5h1.9V4.9c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4V11H8v3h2.8v8h2.7z"/></svg></a>
+  <a id="share-x" target="_blank" rel="noopener" title="${t('Share on X', 'Compartir en X')}" aria-label="${t('Share on X', 'Compartir en X')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.9 3H21l-6.8 7.8L22.2 21h-6.3l-4.9-6.4L5.4 21H2.2l7.3-8.3L2 3h6.4l4.4 5.9L17.9 3zm-1.1 16.1h1.7L7.5 4.8H5.7l11.1 14.3z"/></svg></a>
+  <a id="share-email" title="${t('Share by email', 'Compartir por correo electrónico')}" aria-label="${t('Share by email', 'Compartir por correo electrónico')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1zm8 7.4L5.1 7h13.8L12 12.4zM5 8.3V17h14V8.3l-7 5.7-7-5.7z"/></svg></a>
+  <a id="share-sms" title="${t('Share by text message', 'Compartir por mensaje de texto')}" aria-label="${t('Share by text message', 'Compartir por mensaje de texto')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a1 1 0 011 1v13a1 1 0 01-1 1H8l-5 4V4a1 1 0 011-1zm3 7v2h2v-2H7zm4 0v2h2v-2h-2zm4 0v2h2v-2h-2z"/></svg></a>
+  <button type="button" id="share-copy" class="share-copy" title="${t("Copy petition link", "Copiar enlace de la petición")}" aria-label="${t("Copy petition link", "Copiar enlace de la petición")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h11a1 1 0 011 1v13h-2V5H8V3zM5 7h11a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V8a1 1 0 011-1zm1 2v11h9V9H6z"/></svg></button>
 </div>
 
-<a href="#top" class="back-to-top" aria-label="Back to top">&uarr;</a>
+<a href="#top" class="back-to-top" aria-label="${t("Back to top", "Volver arriba")}">&uarr;</a>
 
 <footer class="footer">
-  <p>This is an independent community petition. It is not affiliated with, endorsed by, or produced by Bellingham Public Schools.</p>
-  <p>Signature records (name, email, timestamp, and consent record) are retained securely and provided to the Bellingham Public Schools Board of Directors upon petition submission. Email addresses are never published. Testimonials are reviewed by the petition organizers before publication; anonymous submissions are never publicly attributed.</p>
-  <p class="legal">Electronic signatures on this petition are collected under the federal ESIGN Act and Washington's Uniform Electronic Transactions Act (RCW 1.80). Acceptance of electronic signatures for school board petitions remains subject to district policy.</p>
-  <p class="legal">Data and statistics on this page are compiled from the cited public sources, are believed accurate as of the dates shown, and are provided for informational purposes only without warranty of any kind. Nothing on this site constitutes legal advice. References to Bellingham Public Schools, its policies, and its personnel are nominative and made for the purpose of public commentary and petitioning under the First Amendment and Article I, Section 5 of the Washington Constitution.</p>
-  <p class="legal">Hero photo by <a href="https://unsplash.com/@cdc" target="_blank" rel="noopener" style="color:#b8c6d9;">CDC</a> on Unsplash.</p>
+  <p>${t("This is an independent community petition. It is not affiliated with, endorsed by, or produced by Bellingham Public Schools.", "Esta es una petición comunitaria independiente. No está afiliada a Bellingham Public Schools ni cuenta con su respaldo ni ha sido elaborada por dicha institución.")}</p>
+  <p>${t("Signature records (name, email, timestamp, and consent record) are retained securely and provided to the Bellingham Public Schools Board of Directors upon petition submission. Email addresses are never published. Testimonials are reviewed by the petition organizers before publication; anonymous submissions are never publicly attributed.", "Los registros de firmas (nombre, correo electrónico, fecha y hora, y registro del consentimiento) se conservan de forma segura y se entregan a la Junta Directiva de Bellingham Public Schools al presentar la petición. Los correos electrónicos nunca se publican. Los organizadores revisan los testimonios antes de publicarlos; las contribuciones anónimas nunca se atribuyen públicamente a sus autores.")}</p>
+  <p class="legal">${t("Electronic signatures on this petition are collected under the federal ESIGN Act and Washington's Uniform Electronic Transactions Act (RCW 1.80). Acceptance of electronic signatures for school board petitions remains subject to district policy.", "Las firmas electrónicas de esta petición se recogen conforme a la ley federal ESIGN y la Ley Uniforme de Transacciones Electrónicas de Washington (RCW 1.80). La aceptación de firmas electrónicas para peticiones a la junta escolar sigue sujeta a la política del distrito.")}</p>
+  <p class="legal">${t("Data and statistics on this page are compiled from the cited public sources, are believed accurate as of the dates shown, and are provided for informational purposes only without warranty of any kind. Nothing on this site constitutes legal advice. References to Bellingham Public Schools, its policies, and its personnel are nominative and made for the purpose of public commentary and petitioning under the First Amendment and Article I, Section 5 of the Washington Constitution.", "Los datos y estadísticas de esta página se recopilan de las fuentes públicas citadas, se consideran exactos en las fechas indicadas y se proporcionan únicamente con fines informativos, sin garantía de ningún tipo. Nada en este sitio constituye asesoramiento legal. Las referencias a Bellingham Public Schools, sus políticas y su personal son nominativas y se realizan con fines de comentario público y petición conforme a la Primera Enmienda y al artículo I, sección 5 de la Constitución de Washington.")}</p>
+  <p class="legal">${t("Hero photo by", "Fotografía principal de")} <a href="https://unsplash.com/@cdc" target="_blank" rel="noopener" style="color:#b8c6d9;">CDC</a> ${t("on Unsplash.", "en Unsplash.")}</p>
 </footer>
 
 <script>
 (function () {
+  ${clientSetup(locale)}
   // Share links — built from the current URL so they work on any domain/subdomain.
   var pageUrl = location.href.split('#')[0];
-  var shareText = 'Restore meaningful homework and accountability in Bellingham Public Schools — sign the petition:';
+  var shareText = ${js(t("Restore meaningful homework and accountability in Bellingham Public Schools — sign the petition:", "Restablezcamos tareas significativas y responsabilidad académica en Bellingham Public Schools. Firme la petición:"))};
   var enc = encodeURIComponent;
   var fb = document.getElementById('share-fb');
   if (fb) fb.href = 'https://www.facebook.com/sharer/sharer.php?u=' + enc(pageUrl);
   var x = document.getElementById('share-x');
-  if (x) x.href = 'https://twitter.com/intent/tweet?url=' + enc(pageUrl) + '&text=' + enc('Restore meaningful homework and accountability in Bellingham Public Schools — sign the petition');
+  if (x) x.href = 'https://twitter.com/intent/tweet?url=' + enc(pageUrl) + '&text=' + enc(shareText);
   var em = document.getElementById('share-email');
-  if (em) em.href = 'mailto:?subject=' + enc('Bellingham schools homework petition') + '&body=' + enc('I thought you might want to see this community petition on restoring meaningful homework in Bellingham Public Schools:\\n\\n' + pageUrl);
+  if (em) em.href = 'mailto:?subject=' + enc(${js(t("Bellingham schools homework petition", "Petición sobre tareas en las escuelas de Bellingham"))}) + '&body=' + enc(${js(t("I thought you might want to see this community petition on restoring meaningful homework in Bellingham Public Schools:\n\n", "Quizá le interese esta petición comunitaria para restablecer tareas significativas en Bellingham Public Schools:\n\n"))} + pageUrl);
   var sms = document.getElementById('share-sms');
   if (sms) sms.href = 'sms:?&body=' + enc(shareText + ' ' + pageUrl);
   var copyBtn = document.getElementById('share-copy');
   if (copyBtn) copyBtn.addEventListener('click', function () {
     function done() {
       copyBtn.classList.add('copied');
-      copyBtn.title = 'Link copied!';
-      copyBtn.setAttribute('aria-label', 'Link copied!');
+      copyBtn.title = ${js(t("Link copied!", "¡Enlace copiado!"))};
+      copyBtn.setAttribute('aria-label', ${js(t("Link copied!", "¡Enlace copiado!"))});
       setTimeout(function () {
         copyBtn.classList.remove('copied');
-        copyBtn.title = 'Copy petition link';
-        copyBtn.setAttribute('aria-label', 'Copy petition link');
+        copyBtn.title = ${js(t("Copy petition link", "Copiar enlace de la petición"))};
+        copyBtn.setAttribute('aria-label', ${js(t("Copy petition link", "Copiar enlace de la petición"))});
       }, 2000);
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -505,9 +552,9 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
   function refreshCount() {
     fetch('/api/count').then(function (r) { return r.json(); }).then(function (d) {
       if (typeof d.count === 'number') {
-        countEl.textContent = d.count.toLocaleString();
+        countEl.textContent = d.count.toLocaleString(locale === 'es' ? 'es-US' : 'en-US');
         var c2 = document.getElementById('sig-count-2');
-        if (c2) c2.textContent = d.count.toLocaleString();
+        if (c2) c2.textContent = d.count.toLocaleString(locale === 'es' ? 'es-US' : 'en-US');
       }
     }).catch(function () {});
   }
@@ -521,14 +568,14 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
     msg.textContent = '';
     if (!form.checkValidity()) { form.reportValidity(); return; }
     btn.disabled = true;
-    btn.textContent = 'Signing…';
+    btn.textContent = ${js(t("Signing…", "Firmando…"))};
     var data = {};
     new FormData(form).forEach(function (v, k) {
       if (data[k] === undefined) data[k] = v;
       else if (Array.isArray(data[k])) data[k].push(v);
       else data[k] = [data[k], v];
     });
-    fetch('/api/sign', {
+    fetch('/api/sign?lang=' + locale, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
@@ -543,15 +590,15 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
         refreshCount();
         s.scrollIntoView({ behavior: 'smooth', block: 'center' });
       } else {
-        msg.textContent = res.d.error || 'Something went wrong. Please try again.';
+        msg.textContent = res.d.error || ${js(t("Something went wrong. Please try again.", "Algo salió mal. Inténtelo de nuevo."))};
         msg.className = 'form-msg error';
       }
     }).catch(function () {
-      msg.textContent = 'Network error. Please try again.';
+      msg.textContent = ${js(t("Network error. Please try again.", "Error de conexión. Inténtelo de nuevo."))};
       msg.className = 'form-msg error';
     }).finally(function () {
       btn.disabled = false;
-      btn.textContent = 'Sign the Petition';
+      btn.textContent = ${js(t("Sign the Petition", "Firmar la petición"))};
     });
   });
 })();
@@ -560,86 +607,86 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
 </html>`;
 }
 
-export function renderSharePage(turnstileEnabled: boolean, turnstileSiteKey: string): string {
+export function renderSharePage(turnstileEnabled: boolean, turnstileSiteKey: string, locale: Locale = "en"): string {
+  const t = (en: string, es: string) => translate(locale, en, es);
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${locale}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Share Your Story - Bellingham Public Schools Petition</title>
-<meta name="description" content="Share how homework and grading changes in Bellingham Public Schools have affected your family. Submissions are reviewed before publication.">
+<title>${t("Share Your Story - Bellingham Public Schools Petition", "Comparta su experiencia - Petición de Bellingham Public Schools")}</title>
+<meta name="description" content="${t("Share how homework and grading changes in Bellingham Public Schools have affected your family. Submissions are reviewed before publication.", "Comparta cómo los cambios en tareas y calificaciones de Bellingham Public Schools han afectado a su familia. Las contribuciones se revisan antes de publicarse.")}">
 <link rel="stylesheet" href="/styles.css">
 ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : ''}
 </head>
 <body>
 <nav class="nav">
-  <a class="nav-brand" href="/">BPS Homework Petition</a>
+  <a class="nav-brand" href="${publicUrl("/", locale)}">${t("BPS Homework Petition", "Petición sobre tareas de BPS")}</a>
   <div class="nav-links">
-    <a href="/#petition">The Petition</a>
-    <a href="/#data">The Data</a>
-    <a href="/#sign" class="nav-cta">Sign Now</a>
+    <a href="${publicUrl("/#petition", locale)}">${t("The Petition", "La petición")}</a>
+    <a href="${publicUrl("/#data", locale)}">${t("The Data", "Los datos")}</a>
+    <a href="${publicUrl("/#sign", locale)}" class="nav-cta">${t("Sign Now", "Firmar")}</a>
+    ${languageSwitch(locale, "/share")}
   </div>
 </nav>
 
 <main>
 <section class="section">
-  <h2>Share Your Story</h2>
-  <p>Real experiences from Bellingham families, educators, and students help show the Board why meaningful homework and accountability matter. Submissions are reviewed before publication; you may share your name or remain anonymous.</p>
+  <h2>${t("Share Your Story", "Comparta su experiencia")}</h2>
+  <p>${t("Real experiences from Bellingham families, educators, and students help show the Board why meaningful homework and accountability matter. Submissions are reviewed before publication; you may share your name or remain anonymous.", "Las experiencias reales de familias, educadores y estudiantes de Bellingham ayudan a mostrar a la Junta por qué importan las tareas significativas y la responsabilidad académica. Las contribuciones se revisan antes de publicarse; puede compartir su nombre o permanecer en el anonimato.")}</p>
 
   <form id="tst-form" class="sign-form" novalidate>
     <div class="form-row">
       <div class="field">
-        <label for="tname">Your Name <span class="req">*</span></label>
-        <input type="text" id="tname" name="tname" required maxlength="120" placeholder="Your name">
+        <label for="tname">${t("Your Name", "Su nombre")} <span class="req">*</span></label>
+        <input type="text" id="tname" name="tname" required maxlength="120" placeholder="${t("Your name", "Su nombre")}">
       </div>
       <div class="field">
-        <label for="trelationship">Relationship to District</label>
+        <label for="trelationship">${t("Relationship to District", "Relación con el distrito")}</label>
         <select id="trelationship" name="trelationship">
-          <option value="">Select one (optional)…</option>
-          <option value="Parent/Guardian">Parent/Guardian</option>
-          <option value="Educator">Educator</option>
-          <option value="Student">Student</option>
-          <option value="Community Member">Community Member</option>
+          <option value="">${t("Select one (optional)…", "Seleccione una opción (opcional)…")}</option>
+          ${["Parent/Guardian", "Educator", "Student", "Community Member"].map((value) => `<option value="${value}">${displayRelationship(value, locale)}</option>`).join("")}
         </select>
       </div>
     </div>
     <div class="field">
       <label class="checkbox">
         <input type="checkbox" id="tanonymous" name="tanonymous">
-        <span><strong>Publish anonymously</strong>; your testimonial will be shown under "Anonymous" instead of your name.</span>
+        <span><strong>${t("Publish anonymously", "Publicar de forma anónima")}</strong>${t('; your testimonial will be shown under "Anonymous" instead of your name.', '; su testimonio aparecerá como "Anónimo/a" en lugar de su nombre.')}</span>
       </label>
     </div>
     <div class="field">
-      <label for="ttext">Your Experience <span class="req">*</span></label>
-      <textarea id="ttext" name="ttext" rows="6" required minlength="20" maxlength="2000" placeholder="e.g., how homework or grading changes have affected your child's learning, confidence, or readiness (20-2,000 characters)"></textarea>
+      <label for="ttext">${t("Your Experience", "Su experiencia")} <span class="req">*</span></label>
+      <textarea id="ttext" name="ttext" rows="6" required minlength="20" maxlength="2000" placeholder="${t("e.g., how homework or grading changes have affected your child's learning, confidence, or readiness (20-2,000 characters)", "Por ejemplo, cómo los cambios en tareas o calificaciones han afectado el aprendizaje, la confianza o la preparación de su hijo/a (20-2,000 caracteres)")}"></textarea>
     </div>
     <div class="field">
-      <label for="temail">Email (optional, never published)</label>
-      <input type="email" id="temail" name="temail" maxlength="200" placeholder="you@example.com">
+      <label for="temail">${t("Email (optional, never published)", "Correo electrónico (opcional, nunca se publica)")}</label>
+      <input type="email" id="temail" name="temail" maxlength="200" placeholder="${t("you@example.com", "usted@example.com")}">
     </div>
     <div class="consent-box">
       <label class="checkbox">
         <input type="checkbox" id="consent_publish" name="consent_publish" required>
-        <span>I consent to this testimonial being reviewed and published on this website under the name shown above (or "Anonymous" if selected). <span class="req">*</span></span>
+        <span>${t('I consent to this testimonial being reviewed and published on this website under the name shown above (or "Anonymous" if selected).', 'Consiento en que este testimonio se revise y publique en este sitio web con el nombre indicado arriba (o como "Anónimo/a" si se selecciona esa opción).')} <span class="req">*</span></span>
       </label>
     </div>
     <div class="hp" aria-hidden="true">
-      <label>Leave this field blank<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+      <label>${t("Leave this field blank", "Deje este campo vacío")}<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
     </div>
-    ${turnstileEnabled ? `<div class="cf-turnstile" data-sitekey="${turnstileSiteKey}"></div>` : ''}
-    <button type="submit" class="btn btn-primary btn-large" id="tst-btn">Submit Your Story</button>
+    ${turnstileEnabled ? `<div class="cf-turnstile" data-sitekey="${esc(turnstileSiteKey)}" data-language="${locale}"></div>` : ''}
+    <button type="submit" class="btn btn-primary btn-large" id="tst-btn">${t("Submit Your Story", "Enviar su experiencia")}</button>
     <p id="tst-msg" class="form-msg" role="status" aria-live="polite"></p>
   </form>
 </section>
 </main>
 
 <footer class="footer">
-  <p>This is an independent community petition. It is not affiliated with, endorsed by, or produced by Bellingham Public Schools.</p>
-  <p>Testimonials are reviewed by the petition organizers before publication; anonymous submissions are never publicly attributed.</p>
+  <p>${t("This is an independent community petition. It is not affiliated with, endorsed by, or produced by Bellingham Public Schools.", "Esta es una petición comunitaria independiente. No está afiliada a Bellingham Public Schools ni cuenta con su respaldo ni ha sido elaborada por dicha institución.")}</p>
+  <p>${t("Testimonials are reviewed by the petition organizers before publication; anonymous submissions are never publicly attributed.", "Los organizadores revisan los testimonios antes de publicarlos; las contribuciones anónimas nunca se atribuyen públicamente a sus autores.")}</p>
 </footer>
 
 <script>
 (function () {
+  ${clientSetup(locale)}
   var tform = document.getElementById('tst-form');
   var tmsg = document.getElementById('tst-msg');
   var tbtn = document.getElementById('tst-btn');
@@ -649,10 +696,10 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
     tmsg.className = 'form-msg';
     if (!tform.checkValidity()) { tform.reportValidity(); return; }
     tbtn.disabled = true;
-    tbtn.textContent = 'Submitting…';
+    tbtn.textContent = ${js(t("Submitting…", "Enviando…"))};
     var data = {};
     new FormData(tform).forEach(function (v, k) { data[k] = v; });
-    fetch('/api/testimonial', {
+    fetch('/api/testimonial?lang=' + locale, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
@@ -661,18 +708,18 @@ ${turnstileEnabled ? '<script src="https://challenges.cloudflare.com/turnstile/v
     }).then(function (res) {
       if (res.ok) {
         tform.reset();
-        tmsg.textContent = 'Thank you! Your story was submitted and will appear on the petition page after review.';
+        tmsg.textContent = ${js(t("Thank you! Your story was submitted and will appear on the petition page after review.", "¡Gracias! Su experiencia se ha enviado y aparecerá en la página de la petición después de su revisión."))};
         tmsg.className = 'form-msg success';
       } else {
-        tmsg.textContent = res.d.error || 'Something went wrong. Please try again.';
+        tmsg.textContent = res.d.error || ${js(t("Something went wrong. Please try again.", "Algo salió mal. Inténtelo de nuevo."))};
         tmsg.className = 'form-msg error';
       }
     }).catch(function () {
-      tmsg.textContent = 'Network error. Please try again.';
+      tmsg.textContent = ${js(t("Network error. Please try again.", "Error de conexión. Inténtelo de nuevo."))};
       tmsg.className = 'form-msg error';
     }).finally(function () {
       tbtn.disabled = false;
-      tbtn.textContent = 'Submit Your Story';
+      tbtn.textContent = ${js(t("Submit Your Story", "Enviar su experiencia"))};
     });
   });
 })();

@@ -3,6 +3,7 @@ import { renderPage, renderSharePage } from "./page";
 import { getNews } from "./news";
 import { renderAdmin } from "./admin";
 import styles from "./styles";
+import { getLocale, translate } from "./i18n";
 import {
   validateSignInput,
   emailKey,
@@ -222,11 +223,13 @@ app.get("/", async (c) => {
       c.env.TURNSTILE_SITE_KEY ?? "",
       approved.slice(0, 50).map((t) => ({
         name: testimonialDisplayName(t),
+        anonymous: t.anonymous,
         relationship: t.relationship,
         text: t.text,
         submittedAt: t.submittedAt,
       })),
-      news
+      news,
+      getLocale(c.req.query("lang"))
     )
   );
 });
@@ -235,7 +238,8 @@ app.get("/share", (c) => {
   return c.html(
     renderSharePage(
       c.env.TURNSTILE_ENABLED === "true",
-      c.env.TURNSTILE_SITE_KEY ?? ""
+      c.env.TURNSTILE_SITE_KEY ?? "",
+      getLocale(c.req.query("lang"))
     )
   );
 });
@@ -268,11 +272,13 @@ async function verifyTurnstile(env: Env["Bindings"], token: string, ip: string):
 }
 
 app.post("/api/sign", async (c) => {
+  const locale = getLocale(c.req.query("lang"));
+  const t = (en: string, es: string) => translate(locale, en, es);
   let body: Record<string, unknown>;
   try {
     body = await c.req.json();
   } catch {
-    return c.json({ error: "Invalid request." }, 400);
+    return c.json({ error: t("Invalid request.", "Solicitud inválida.") }, 400);
   }
 
   // Honeypot: bots fill hidden "website" field; accept silently to avoid feedback.
@@ -288,24 +294,24 @@ app.post("/api/sign", async (c) => {
     const rlKey = `rl:${ip}`;
     const hits = parseInt((await c.env.SIGNATURES.get(rlKey)) ?? "0", 10);
     if (hits >= 5) {
-      return c.json({ error: "Too many submissions. Please try again later." }, 429);
+      return c.json({ error: t("Too many submissions. Please try again later.", "Demasiados envíos. Inténtelo de nuevo más tarde.") }, 429);
     }
     await c.env.SIGNATURES.put(rlKey, String(hits + 1), { expirationTtl: 600 });
   }
 
   const token = typeof body["cf-turnstile-response"] === "string" ? (body["cf-turnstile-response"] as string) : "";
   if (!(await verifyTurnstile(c.env, token, ip))) {
-    return c.json({ error: "Verification failed. Please try again." }, 403);
+    return c.json({ error: t("Verification failed. Please try again.", "La verificación falló. Inténtelo de nuevo.") }, 403);
   }
 
-  const { error, record } = validateSignInput(body);
-  if (error || !record) return c.json({ error: error ?? "Invalid submission." }, 400);
+  const { error, record } = validateSignInput(body, locale);
+  if (error || !record) return c.json({ error: error ?? t("Invalid submission.", "Envío inválido.") }, 400);
 
   const key = await emailKey(record.email);
   const existing = await c.env.SIGNATURES.get(key);
   if (existing) {
     return c.json(
-      { error: "This email address has already signed the petition. Each person may sign once." },
+      { error: t("This email address has already signed the petition. Each person may sign once.", "Este correo electrónico ya ha firmado la petición. Cada persona puede firmar una sola vez.") },
       409
     );
   }
@@ -326,11 +332,13 @@ app.post("/api/sign", async (c) => {
 });
 
 app.post("/api/testimonial", async (c) => {
+  const locale = getLocale(c.req.query("lang"));
+  const t = (en: string, es: string) => translate(locale, en, es);
   let body: Record<string, unknown>;
   try {
     body = await c.req.json();
   } catch {
-    return c.json({ error: "Invalid request." }, 400);
+    return c.json({ error: t("Invalid request.", "Solicitud inválida.") }, 400);
   }
 
   if (typeof body.website === "string" && body.website.length > 0) {
@@ -344,18 +352,18 @@ app.post("/api/testimonial", async (c) => {
     const rlKey = `rl:${ip}`;
     const hits = parseInt((await c.env.SIGNATURES.get(rlKey)) ?? "0", 10);
     if (hits >= 5) {
-      return c.json({ error: "Too many submissions. Please try again later." }, 429);
+      return c.json({ error: t("Too many submissions. Please try again later.", "Demasiados envíos. Inténtelo de nuevo más tarde.") }, 429);
     }
     await c.env.SIGNATURES.put(rlKey, String(hits + 1), { expirationTtl: 600 });
   }
 
   const token = typeof body["cf-turnstile-response"] === "string" ? (body["cf-turnstile-response"] as string) : "";
   if (!(await verifyTurnstile(c.env, token, ip))) {
-    return c.json({ error: "Verification failed. Please try again." }, 403);
+    return c.json({ error: t("Verification failed. Please try again.", "La verificación falló. Inténtelo de nuevo.") }, 403);
   }
 
-  const { error, record } = validateTestimonialInput(body);
-  if (error || !record) return c.json({ error: error ?? "Invalid submission." }, 400);
+  const { error, record } = validateTestimonialInput(body, locale);
+  if (error || !record) return c.json({ error: error ?? t("Invalid submission.", "Envío inválido.") }, 400);
 
   const full: TestimonialRecord = {
     ...record,

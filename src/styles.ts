@@ -42,7 +42,21 @@ a:hover { color: var(--accent-2); }
   padding: 0.35rem 0.9rem; border-radius: 999px; font-weight: 600;
 }
 .nav-cta:hover { background: var(--accent-2); }
-@media (max-width: 640px) { .nav-links a:not(.nav-cta) { display: none; } }
+.language-switch { display: flex; align-items: center; gap: 0.35rem; white-space: nowrap; color: #cbd5e1; }
+.language-switch .language-option { padding: 0.35rem 0.2rem; }
+.language-option[aria-current="true"] { color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 0.3rem; }
+.nav a:focus-visible { outline: 2px solid #f5c07a; outline-offset: 3px; border-radius: 4px; }
+@media (max-width: 1200px) {
+  .nav { flex-wrap: wrap; gap: 0.5rem 1rem; }
+  .nav-links { flex-wrap: wrap; gap: 0.5rem 1rem; }
+}
+@media (max-width: 800px) { .nav-links > a:not(.nav-cta) { display: none; } }
+@media (max-width: 480px) {
+  .nav { padding: 0.6rem 1rem; }
+  .nav-brand { width: 100%; font-size: 0.95rem; }
+  .nav-links { width: 100%; justify-content: space-between; }
+  .section { scroll-margin-top: 7rem; }
+}
 
 /* Hero */
 .hero {

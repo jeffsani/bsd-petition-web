@@ -1,3 +1,5 @@
+import { translate, type Locale } from "./i18n";
+
 export const CONSENT_TEXT_VERSION = "v1-2026-12";
 
 const ALLOWED_RELATIONSHIPS = new Set([
@@ -53,6 +55,7 @@ export interface SignatureRecord {
   consentPetition: true;
   consentEsign: true;
   consentTextVersion: string;
+  consentLanguage?: Locale;
 }
 
 export interface SignInput {
@@ -85,7 +88,7 @@ function strList(v: unknown, allowed: Set<string>, max = 30): string {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function validateSignInput(body: SignInput): { error?: string; record?: Omit<SignatureRecord, "signedAt" | "ip" | "userAgent"> } {
+export function validateSignInput(body: SignInput, locale: Locale = "en"): { error?: string; record?: Omit<SignatureRecord, "signedAt" | "ip" | "userAgent"> } {
   const name = str(body.name);
   const email = str(body.email).toLowerCase();
   const relationship = str(body.relationship);
@@ -94,13 +97,13 @@ export function validateSignInput(body: SignInput): { error?: string; record?: O
   const zip = str(body.zip).slice(0, 10);
   const comment = str(body.comment).slice(0, 1000);
 
-  if (name.length < 2 || name.length > 120) return { error: "Please enter your full legal name." };
-  if (!EMAIL_RE.test(email) || email.length > 200) return { error: "Please enter a valid email address." };
-  if (!ALLOWED_RELATIONSHIPS.has(relationship)) return { error: "Please select your relationship to the district." };
+  if (name.length < 2 || name.length > 120) return { error: translate(locale, "Please enter your full legal name.", "Ingrese su nombre legal completo.") };
+  if (!EMAIL_RE.test(email) || email.length > 200) return { error: translate(locale, "Please enter a valid email address.", "Ingrese un correo electrónico válido.") };
+  if (!ALLOWED_RELATIONSHIPS.has(relationship)) return { error: translate(locale, "Please select your relationship to the district.", "Seleccione su relación con el distrito.") };
   if (body.consent_petition !== "on" && body.consent_petition !== true)
-    return { error: "You must affirm your support for the petition to sign." };
+    return { error: translate(locale, "You must affirm your support for the petition to sign.", "Debe afirmar su apoyo a la petición para firmar.") };
   if (body.consent_esign !== "on" && body.consent_esign !== true)
-    return { error: "You must consent to sign electronically." };
+    return { error: translate(locale, "You must consent to sign electronically.", "Debe consentir en firmar electrónicamente.") };
 
   return {
     record: {
@@ -115,6 +118,7 @@ export function validateSignInput(body: SignInput): { error?: string; record?: O
       consentPetition: true,
       consentEsign: true,
       consentTextVersion: CONSENT_TEXT_VERSION,
+      consentLanguage: locale,
     },
   };
 }
@@ -149,19 +153,19 @@ export interface TestimonialInput {
   website?: unknown; // honeypot
 }
 
-export function validateTestimonialInput(body: TestimonialInput): { error?: string; record?: Omit<TestimonialRecord, "id" | "status" | "submittedAt" | "ip" | "userAgent"> } {
+export function validateTestimonialInput(body: TestimonialInput, locale: Locale = "en"): { error?: string; record?: Omit<TestimonialRecord, "id" | "status" | "submittedAt" | "ip" | "userAgent"> } {
   const name = str(body.tname);
   const relationship = str(body.trelationship);
   const text = str(body.ttext);
   const email = str(body.temail).toLowerCase();
   const anonymous = body.tanonymous === "on" || body.tanonymous === true;
 
-  if (name.length < 2 || name.length > 120) return { error: "Please enter your name (it will not be shown if you choose anonymous)." };
-  if (relationship && !ALLOWED_RELATIONSHIPS.has(relationship)) return { error: "Please select a valid relationship to the district." };
-  if (text.length < 20 || text.length > 2000) return { error: "Please write a testimonial between 20 and 2,000 characters." };
-  if (email && (!EMAIL_RE.test(email) || email.length > 200)) return { error: "Please enter a valid email address, or leave it blank." };
+  if (name.length < 2 || name.length > 120) return { error: translate(locale, "Please enter your name (it will not be shown if you choose anonymous).", "Ingrese su nombre (no se mostrará si elige el anonimato).") };
+  if (relationship && !ALLOWED_RELATIONSHIPS.has(relationship)) return { error: translate(locale, "Please select a valid relationship to the district.", "Seleccione una relación válida con el distrito.") };
+  if (text.length < 20 || text.length > 2000) return { error: translate(locale, "Please write a testimonial between 20 and 2,000 characters.", "Escriba un testimonio de entre 20 y 2,000 caracteres.") };
+  if (email && (!EMAIL_RE.test(email) || email.length > 200)) return { error: translate(locale, "Please enter a valid email address, or leave it blank.", "Ingrese un correo electrónico válido o deje el campo vacío.") };
   if (body.consent_publish !== "on" && body.consent_publish !== true)
-    return { error: "You must consent to having your testimonial reviewed and published." };
+    return { error: translate(locale, "You must consent to having your testimonial reviewed and published.", "Debe consentir en que su testimonio se revise y publique.") };
 
   return { record: { name, anonymous, relationship, text, email } };
 }
